@@ -1,0 +1,6 @@
+{
+  "name": "Visitor Guestbook",
+  "description": "Digital visitor guestbook for office reception — QR check-in, invitation scanning, and visit log management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Ban,
   Download,
   Mail,
   Plus,
+  Printer,
   Search,
   Send,
   X,
@@ -64,6 +66,40 @@ export function AdminInvitationsPage() {
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setFormOpen(true);
+      searchParams.delete('new');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (!formOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFormOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [formOpen]);
+
+  const loadCounts = useCallback(async () => {
+    const statuses: (InvitationStatus | '')[] = ['', 'waiting', 'used', 'expired', 'cancelled'];
+    try {
+      const res = await Promise.all(statuses.map((st) => listInvitations({ status: st, page: 1, pageSize: 1 })));
+      setCounts(Object.fromEntries(statuses.map((st, i) => [st || 'all', res[i]!.total])));
+    } catch {
+      setCounts({});
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCounts();
+  }, [loadCounts, items]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -208,6 +244,7 @@ export function AdminInvitationsPage() {
   };
 
   const handleCancel = async (inv: Invitation) => {
+    if (!window.confirm(`${t.invitationsAdmin.cancelConfirm}\n${inv.name} — ${inv.company}`)) return;
     try {
       const res = await cancelInvitation(inv.id);
       setItems((prev) => prev.map((i) => (i.id === inv.id ? res.invitation : i)));
@@ -217,42 +254,41 @@ export function AdminInvitationsPage() {
     }
   };
 
+  const statusTabs: { key: InvitationStatus | ''; label: string }[] = [
+    { key: '', label: t.common.all },
+    { key: 'waiting', label: t.invitationStatus.waiting },
+    { key: 'used', label: t.invitationStatus.used },
+    { key: 'expired', label: t.invitationStatus.expired },
+    { key: 'cancelled', label: t.invitationStatus.cancelled },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-[22px]">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">
-            {t.invitationsAdmin.title}
-          </h1>
-          <p className="mt-1 text-sm text-stone-600 tabular-nums">
-            {t.invitationsAdmin.totalCount.replace('{total}', String(total))}
-          </p>
+          <h1 className="text-[1.625rem] font-bold tracking-tight text-stone-900">{t.invitationsAdmin.title}</h1>
+          <p className="mt-1 text-[0.9375rem] text-stone-600">{t.invitationsAdmin.subtitle}</p>
         </div>
-
         <div className="flex flex-wrap items-center gap-2.5">
-          {selectedIds.length > 0 && (
-            <button
-              type="button"
-              onClick={handleDownloadSelected}
-              className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-100 transition-colors whitespace-nowrap min-h-[42px]"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {t.invitationsAdmin.downloadSelected} ({selectedIds.length})
-              </span>
-            </button>
-          )}
-
+          <button
+            type="button"
+            disabled={selectedIds.length === 0}
+            onClick={handleDownloadSelected}
+            className="inline-flex items-center gap-2 h-[42px] px-4 rounded-[10px] border border-stone-300 bg-white text-sm font-semibold text-stone-700 hover:bg-stone-100 disabled:text-stone-400 disabled:hover:bg-white"
+          >
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            {t.invitationsAdmin.printSelected.replace('{n}', String(selectedIds.length))}
+          </button>
           <button
             type="button"
             onClick={() => {
               resetForm();
               setFormOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand hover:bg-brand-hover px-4 py-2.5 text-sm font-semibold text-white transition-colors whitespace-nowrap min-h-[42px]"
+            className="inline-flex items-center gap-2 h-[42px] px-4 rounded-[10px] bg-brand hover:bg-brand-hover text-sm font-semibold text-white"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>{t.invitationsAdmin.newInvitation}</span>
+            {t.invitationsAdmin.newInvitation}
           </button>
         </div>
       </div>
@@ -277,53 +313,53 @@ export function AdminInvitationsPage() {
         </div>
       )}
 
-      {/* Search & Status filters */}
-      <div className="rounded-2xl border border-stone-200 bg-white p-4 flex flex-col sm:flex-row gap-3">
-        <div className="flex-1 relative">
-          <label htmlFor="inv-search" className="sr-only">
-            {t.common.search}
-          </label>
-          <Search
-            className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"
-            aria-hidden="true"
-          />
-          <input
-            id="inv-search"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t.invitationsAdmin.searchPlaceholder}
-            className="w-full min-h-[40px] rounded-xl border border-stone-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-brand"
-          />
+      <div className="flex flex-wrap gap-[22px] items-start">
+      <section className="flex-[3_1_560px] min-w-0 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_14px_26px_-20px_rgba(15,23,42,.4)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t.invitationsAdmin.colStatus}>
+            {statusTabs.map((tab) => {
+              const on = status === tab.key;
+              return (
+                <button
+                  key={tab.key || 'all'}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setStatus(tab.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.8125rem] ${
+                    on ? 'bg-brand text-white font-semibold' : 'border border-stone-200 bg-white text-stone-700 font-medium hover:bg-stone-50'
+                  }`}
+                >
+                  {tab.label}
+                  {counts[tab.key || 'all'] !== undefined && (
+                    <span className={on ? 'opacity-85' : 'text-stone-500'}>{counts[tab.key || 'all']}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div className="relative w-full sm:w-[240px]">
+            <Search className="h-4 w-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              id="inv-search"
+              type="search"
+              aria-label={t.common.search}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t.invitationsAdmin.searchShort}
+              className="w-full h-11 rounded-[10px] border border-stone-200 pl-9 pr-3 text-[0.9375rem] focus:outline-none focus:border-brand"
+            />
+          </div>
         </div>
-
-        <select
-          aria-label={t.invitationsAdmin.allStatuses}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as InvitationStatus | '')}
-          className="min-h-[40px] rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:border-brand sm:w-48"
-        >
-          <option value="">{t.invitationsAdmin.allStatuses}</option>
-          <option value="waiting">{t.invitationStatus.waiting}</option>
-          <option value="used">{t.invitationStatus.used}</option>
-          <option value="expired">{t.invitationStatus.expired}</option>
-          <option value="cancelled">{t.invitationStatus.cancelled}</option>
-        </select>
-      </div>
-
-      {/* Invitations table */}
       {loading ? (
-        <div className="rounded-2xl border border-stone-200 bg-white p-6">
+        <div className="p-6">
           <LoadingState rows={5} />
         </div>
       ) : error ? (
-        <ErrorBanner message={error} onRetry={() => void load()} />
+        <div className="p-4"><ErrorBanner message={error} onRetry={() => void load()} /></div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-stone-200 bg-white p-12 text-center text-sm text-stone-500">
-          {t.invitationsAdmin.empty}
-        </div>
+        <div className="p-12 text-center text-sm text-stone-500">{t.invitationsAdmin.empty}</div>
       ) : (
-        <div className="rounded-2xl border border-stone-200 bg-white overflow-hidden">
+        <div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
               <thead>
@@ -340,14 +376,13 @@ export function AdminInvitationsPage() {
                     />
                   </th>
                   <th className="px-4 py-3">{t.invitationsAdmin.colGuest}</th>
-                  <th className="px-4 py-3">{t.invitationsAdmin.colHostPurpose}</th>
                   <th className="px-4 py-3 whitespace-nowrap">
                     {t.invitationsAdmin.colDates}
                   </th>
                   <th className="px-4 py-3 whitespace-nowrap">
                     {t.invitationsAdmin.colStatus}
                   </th>
-                  <th className="px-4 py-3 whitespace-nowrap">
+                  <th className={`px-4 py-3 whitespace-nowrap ${formOpen ? 'hidden' : 'hidden xl:table-cell'}`}>
                     {t.invitationsAdmin.colEmail}
                   </th>
                   <th className="px-4 py-3 text-right whitespace-nowrap">
@@ -367,28 +402,20 @@ export function AdminInvitationsPage() {
                         className="h-4 w-4 rounded border-stone-300 accent-teal-700"
                       />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 min-w-[200px]">
                       <div className="font-semibold text-stone-900">{inv.name}</div>
-                      <div className="text-xs text-stone-500">
-                        <span>{inv.company}</span>
-                        {inv.code ? (
-                          <span className="ml-2 font-mono text-stone-400 whitespace-nowrap">
-                            · {inv.code}
-                          </span>
-                        ) : null}
+                      <div className="text-[0.8125rem] text-stone-500">{inv.company}</div>
+                      <div className="text-[0.8125rem] text-stone-500">
+                        → {inv.host} · {inv.purpose}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="text-stone-900">{inv.host}</div>
-                      <div className="text-xs text-stone-500">{inv.purpose}</div>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-stone-700 tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-[0.8125rem] text-stone-700 tabular-nums whitespace-nowrap">
                       {formatDateRange(inv.validFrom, inv.validTo, lang)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <InvitationStatusLabel status={inv.status} />
                     </td>
-                    <td className="px-4 py-3 text-xs text-stone-600">
+                    <td className={`px-4 py-3 text-xs text-stone-600 ${formOpen ? 'hidden' : 'hidden xl:table-cell'}`}>
                       {inv.email ? (
                         <div>
                           <div className="truncate max-w-[180px]">{inv.email}</div>
@@ -403,7 +430,7 @@ export function AdminInvitationsPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
                           title={t.invitationsAdmin.downloadCard}
@@ -411,7 +438,7 @@ export function AdminInvitationsPage() {
                           onClick={() =>
                             openDownloadUrl(getAdminInvitationCardPdfUrl(inv.id))
                           }
-                          className="rounded-lg border border-stone-200 p-2 text-stone-700 hover:bg-stone-100"
+                          className="rounded-lg border border-stone-200 p-1.5 text-stone-700 hover:bg-stone-100"
                         >
                           <Download className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -421,7 +448,7 @@ export function AdminInvitationsPage() {
                             title={t.invitationsAdmin.resendEmail}
                             aria-label={`${t.invitationsAdmin.resendEmail} ${inv.name}`}
                             onClick={() => void handleResend(inv)}
-                            className="rounded-lg border border-stone-200 p-2 text-stone-700 hover:bg-stone-100"
+                            className="rounded-lg border border-stone-200 p-1.5 text-stone-700 hover:bg-stone-100"
                           >
                             <Send className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -432,7 +459,7 @@ export function AdminInvitationsPage() {
                             title={t.invitationsAdmin.cancelInvite}
                             aria-label={`${t.invitationsAdmin.cancelInvite} ${inv.name}`}
                             onClick={() => void handleCancel(inv)}
-                            className="rounded-lg border border-red-200 p-2 text-red-700 hover:bg-red-50"
+                            className="rounded-lg border border-red-200 p-1.5 text-red-700 hover:bg-red-50"
                           >
                             <Ban className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -444,26 +471,33 @@ export function AdminInvitationsPage() {
               </tbody>
             </table>
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-[#E5EAE7] bg-stone-50/60 text-[0.8125rem] text-stone-500">
+            <span>{t.invitationsAdmin.selectedCount.replace('{n}', String(selectedIds.length))}</span>
+            <span>{t.invitationsAdmin.legend}</span>
+          </div>
         </div>
       )}
+      </section>
 
       {/* New invitation modal */}
       {formOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
+        <aside
           aria-labelledby="new-inv-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4"
+          className="flex-[2_1_360px] min-w-0 rounded-2xl border border-[#BBF7D0] bg-gradient-to-b from-white to-[#F7FDF9] p-5 shadow-[0_18px_34px_-18px_rgba(22,101,52,.5)]"
         >
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 id="new-inv-title" className="text-lg font-bold text-stone-900">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="new-inv-title" className="flex items-center gap-2.5 text-base font-semibold text-stone-900">
+                <span className="h-8 w-8 rounded-[10px] bg-gradient-to-br from-[#EDE9FE] to-[#DDD6FE] text-[#6D28D9] flex items-center justify-center">
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                </span>
                 {t.invitationsAdmin.formTitle}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label={t.common.close}
+                title={t.invitationsAdmin.escHint}
                 className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100"
               >
                 <X className="h-5 w-5" />
@@ -473,7 +507,7 @@ export function AdminInvitationsPage() {
             {formError && <ErrorBanner message={formError} />}
 
             <form onSubmit={handleCreate} noValidate className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 gap-3.5">
                 <div>
                   <label
                     htmlFor="inv-name"
@@ -487,8 +521,8 @@ export function AdminInvitationsPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:border-brand ${
-                      fieldErrors.name ? 'border-red-500' : 'border-stone-300'
+                    className={`w-full h-11 rounded-[10px] border bg-white px-3 text-[0.9375rem] focus:outline-none focus:border-brand ${
+                      fieldErrors.name ? 'border-red-500' : 'border-stone-200'
                     }`}
                   />
                   {fieldErrors.name && (
@@ -509,8 +543,8 @@ export function AdminInvitationsPage() {
                     required
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:border-brand ${
-                      fieldErrors.company ? 'border-red-500' : 'border-stone-300'
+                    className={`w-full h-11 rounded-[10px] border bg-white px-3 text-[0.9375rem] focus:outline-none focus:border-brand ${
+                      fieldErrors.company ? 'border-red-500' : 'border-stone-200'
                     }`}
                   />
                   {fieldErrors.company && (
@@ -534,8 +568,8 @@ export function AdminInvitationsPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:border-brand ${
-                      fieldErrors.email ? 'border-red-500' : 'border-stone-300'
+                    className={`w-full h-11 rounded-[10px] border bg-white px-3 text-[0.9375rem] focus:outline-none focus:border-brand ${
+                      fieldErrors.email ? 'border-red-500' : 'border-stone-200'
                     }`}
                   />
                   {fieldErrors.email && (
@@ -555,7 +589,7 @@ export function AdminInvitationsPage() {
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                    className="w-full h-11 rounded-[10px] border border-stone-200 bg-white px-3 text-[0.9375rem] focus:outline-none focus:border-brand"
                   />
                 </div>
               </div>
@@ -589,8 +623,8 @@ export function AdminInvitationsPage() {
                     required
                     value={validFrom}
                     onChange={(e) => setValidFrom(e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:border-brand ${
-                      fieldErrors.validFrom ? 'border-red-500' : 'border-stone-300'
+                    className={`w-full h-11 rounded-[10px] border bg-white px-3 text-[0.9375rem] focus:outline-none focus:border-brand ${
+                      fieldErrors.validFrom ? 'border-red-500' : 'border-stone-200'
                     }`}
                   />
                 </div>
@@ -607,8 +641,8 @@ export function AdminInvitationsPage() {
                     required
                     value={validTo}
                     onChange={(e) => setValidTo(e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:border-brand ${
-                      fieldErrors.validTo ? 'border-red-500' : 'border-stone-300'
+                    className={`w-full h-11 rounded-[10px] border bg-white px-3 text-[0.9375rem] focus:outline-none focus:border-brand ${
+                      fieldErrors.validTo ? 'border-red-500' : 'border-stone-200'
                     }`}
                   />
                   {fieldErrors.validTo && (
@@ -619,16 +653,16 @@ export function AdminInvitationsPage() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2.5 cursor-pointer py-1">
+              <label className={`flex items-start gap-3 cursor-pointer rounded-xl border px-3.5 py-3 ${sendEmail ? 'border-[#86EFAC] bg-[#F0FDF4]' : 'border-stone-200 bg-white'}`}>
                 <input
                   type="checkbox"
                   checked={sendEmail}
                   onChange={(e) => setSendEmail(e.target.checked)}
-                  className="h-4 w-4 rounded border-stone-300 accent-teal-700"
+                  className="mt-0.5 h-[18px] w-[18px] rounded border-stone-300"
                 />
-                <Mail className="h-4 w-4 text-stone-500" aria-hidden="true" />
-                <span className="text-sm font-medium text-stone-800">
-                  {t.invitationsAdmin.sendByEmail}
+                <span>
+                  <span className="block text-sm font-semibold text-stone-900">{t.invitationsAdmin.sendNow}</span>
+                  <span className="block text-[0.8125rem] text-stone-600">{t.invitationsAdmin.sendNowHint}</span>
                 </span>
               </label>
 
@@ -645,13 +679,14 @@ export function AdminInvitationsPage() {
                   disabled={creating}
                   className="rounded-xl bg-brand hover:bg-brand-hover px-5 py-2 text-sm font-semibold text-white disabled:opacity-60"
                 >
-                  {creating ? t.common.saving : t.invitationsAdmin.createButton}
+                  {creating ? t.common.saving : sendEmail ? t.invitationsAdmin.createAndSend : t.invitationsAdmin.saveOnly}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </aside>
       )}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,11 @@
+node_modules
+server/node_modules
+server/public
+server/.env
+.env
+.git
+e2e
+test-results
+playwright-report
+*.log
+public/assets/aistudio

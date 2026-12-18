@@ -15,19 +15,19 @@ export function InvitationStatusLabel({ status }: InvitationStatusLabelProps) {
   > = {
     waiting: {
       icon: Clock,
-      cls: 'bg-amber-50 text-amber-800 border-amber-200',
+      cls: 'bg-[#FEF3C7] text-[#92400E]',
     },
     used: {
       icon: CheckCircle2,
-      cls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      cls: 'bg-[#DCFCE7] text-[#166534]',
     },
     expired: {
       icon: AlertTriangle,
-      cls: 'bg-stone-100 text-stone-600 border-stone-200',
+      cls: 'bg-[#F3F4F6] text-[#4B5563]',
     },
     cancelled: {
       icon: Ban,
-      cls: 'bg-red-50 text-red-700 border-red-200',
+      cls: 'bg-[#FEE2E2] text-[#991B1B]',
     },
   };
 
@@ -35,7 +35,7 @@ export function InvitationStatusLabel({ status }: InvitationStatusLabelProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${cls}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${cls}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{t.invitationStatus[status]}</span>

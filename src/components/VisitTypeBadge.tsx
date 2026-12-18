@@ -6,17 +6,17 @@ interface VisitTypeBadgeProps {
 }
 
 const STYLES: Record<VisitType, string> = {
-  self: 'bg-stone-100 text-stone-700 border-stone-200',
-  returning: 'bg-teal-50 text-teal-800 border-teal-200',
-  invited: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  operator: 'bg-sky-50 text-sky-800 border-sky-200',
+  self: 'bg-[#DCFCE7] text-[#166534]',
+  returning: 'bg-[#E0F2FE] text-[#075985]',
+  invited: 'bg-[#EDE9FE] text-[#5B21B6]',
+  operator: 'bg-[#FAE8FF] text-[#86198F]',
 };
 
 export function VisitTypeBadge({ type }: VisitTypeBadgeProps) {
   const { t } = useI18n();
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${STYLES[type]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${STYLES[type]}`}
     >
       {t.visitTypes[type]}
     </span>

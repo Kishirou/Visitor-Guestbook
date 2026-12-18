@@ -1469,8 +1469,8 @@ export async function updateSettings(
     });
   }
   state.settings = {
+    logoUrl: state.settings.logoUrl,
     siteName: body.siteName.trim(),
-    logoUrl: body.logoUrl?.trim() || null,
     retentionDays: Math.floor(body.retentionDays),
     duplicateWindowMinutes: Math.floor(body.duplicateWindowMinutes),
     operatorsCanInvite: body.operatorsCanInvite,
@@ -1507,6 +1507,18 @@ export async function sendTestEmail(to: string): Promise<{ ok: true }> {
     });
   }
   return { ok: true };
+}
+
+export async function uploadLogo(file: File): Promise<Settings> {
+  requireAdmin();
+  state.settings.logoUrl = URL.createObjectURL(file);
+  return getSettings();
+}
+
+export async function removeLogo(): Promise<Settings> {
+  requireAdmin();
+  state.settings.logoUrl = null;
+  return getSettings();
 }
 
 export function getPosterPdfUrl(): string {

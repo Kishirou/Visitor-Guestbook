@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AlertTriangle, Ban, CheckCircle2, Download, QrCode } from 'lucide-react';
+import { AlertTriangle, Ban, Download, ImageDown } from 'lucide-react';
+import QRCode from 'qrcode';
 import {
   ApiError,
   getInvitationCardPdfUrl,
@@ -10,7 +11,6 @@ import {
 } from '../api';
 import { BrandMark } from '../components/BrandMark';
 import { ErrorBanner } from '../components/ErrorBanner';
-import { InvitationStatusLabel } from '../components/InvitationStatusLabel';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { LoadingState } from '../components/LoadingState';
 import { useToast } from '../components/ToastContext';
@@ -26,20 +26,17 @@ export function InvitationPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [qr, setQr] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     setNotFound(false);
     try {
-      const data = await getPublicInvitation(code);
-      setInfo(data);
+      setInfo(await getPublicInvitation(code));
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) {
-        setNotFound(true);
-      } else {
-        setError(err instanceof Error ? err.message : t.common.loading);
-      }
+      if (err instanceof ApiError && err.status === 404) setNotFound(true);
+      else setError(err instanceof Error ? err.message : t.common.loading);
     } finally {
       setLoading(false);
     }
@@ -49,19 +46,26 @@ export function InvitationPage() {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    // Same content as the printed card: the invitation link. The scanner accepts the link or the bare code.
+    QRCode.toDataURL(`${window.location.origin}/i/${code}`, { margin: 0, width: 360, errorCorrectionLevel: 'M', color: { dark: '#052E16' } })
+      .then(setQr)
+      .catch(() => setQr(null));
+  }, [code]);
+
   const isInvalid = info?.status === 'cancelled' || info?.status === 'expired';
 
   return (
-    <div className="min-h-screen bg-stone-100 flex flex-col">
-      <header className="bg-white border-b border-stone-200 px-4 py-3">
+    <div className="min-h-screen flex flex-col bg-page">
+      <header className="phone-head px-5 py-3.5">
         <div className="max-w-lg mx-auto flex items-center justify-between gap-3">
-          <BrandMark siteName={info?.siteName ?? t.common.appName} />
-          <LanguageToggle />
+          <BrandMark siteName={info?.siteName ?? t.common.appName} tone="light" />
+          <LanguageToggle tone="light" />
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6">
-        <div className="max-w-lg mx-auto">
+      <main className="flex-1 px-5 pt-5 pb-8">
+        <div className="max-w-lg mx-auto flex flex-col gap-[18px]">
           {loading ? (
             <div className="rounded-2xl border border-stone-200 bg-white p-6">
               <LoadingState rows={4} />
@@ -71,105 +75,114 @@ export function InvitationPage() {
               <div className="mx-auto h-12 w-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
                 <AlertTriangle className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h1 className="text-lg font-bold text-stone-900">
-                {t.invitation.notFoundTitle}
-              </h1>
+              <h1 className="text-lg font-bold text-stone-900">{t.invitation.notFoundTitle}</h1>
               <p className="text-sm text-stone-600">{t.invitation.notFoundBody}</p>
             </div>
           ) : error || !info ? (
-            <ErrorBanner
-              message={error ?? 'Error loading invitation'}
-              onRetry={() => void load()}
-            />
+            <ErrorBanner message={error ?? 'Error loading invitation'} onRetry={() => void load()} />
           ) : (
-            <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
-              <div className="flex items-center justify-between gap-3">
-                <h1 className="text-lg font-bold text-stone-900">
-                  {t.invitation.title}
-                </h1>
-                <InvitationStatusLabel status={info.status} />
-              </div>
-
-              {isInvalid ? (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 p-4 flex items-start gap-3 text-red-900"
-                >
-                  {info.status === 'cancelled' ? (
-                    <Ban className="h-5 w-5 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-                  ) : (
-                    <AlertTriangle
-                      className="h-5 w-5 text-red-600 shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <p className="text-sm font-medium">
-                    {info.status === 'cancelled'
-                      ? t.invitation.cancelledNotice
-                      : t.invitation.expiredNotice}
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-50">
-                    <img
-                      src={getInvitationCardPngUrl(code)}
-                      alt={t.invitation.cardAlt}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-auto block"
-                    />
+            <>
+              {/* The ticket */}
+              <section
+                className={`relative overflow-hidden rounded-[22px] text-white shadow-[0_18px_34px_-18px_rgba(15,118,110,.85)] ${
+                  isInvalid ? 'bg-gradient-to-br from-[#4B5563] to-[#1F2937]' : 'bg-[linear-gradient(150deg,#15803D_0%,#0F766E_55%,#0E7490_100%)]'
+                }`}
+              >
+                <div aria-hidden="true" className="absolute -right-[50px] -top-[50px] h-[170px] w-[170px] rounded-full bg-white/[.12]" />
+                <div aria-hidden="true" className="absolute -left-10 bottom-[150px] h-[120px] w-[120px] rounded-full bg-white/[.08]" />
+                <div className="relative px-[22px] pt-[22px] text-center">
+                  <div className="inline-block rounded-full bg-white/[.18] px-3 py-1 text-xs font-bold uppercase tracking-[.08em]">
+                    {t.invitation.kicker}
                   </div>
+                  <h1 className="mt-3 mb-0.5 text-[1.625rem] font-bold leading-tight">{info.name}</h1>
+                  <div className="text-[0.9375rem] text-white/90">{info.company}</div>
+                </div>
 
-                  {info.status === 'used' ? (
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 flex items-center gap-2.5 text-sm font-medium text-emerald-900">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" aria-hidden="true" />
-                      <span>{t.invitation.usedNotice}</span>
+                {isInvalid ? (
+                  <div role="alert" className="relative mx-[22px] mt-[18px] rounded-2xl bg-white/[.14] p-4 flex items-start gap-3">
+                    {info.status === 'cancelled' ? (
+                      <Ban className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                    ) : (
+                      <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                    )}
+                    <p className="text-sm font-medium">
+                      {info.status === 'cancelled' ? t.invitation.cancelledNotice : t.invitation.expiredNotice}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="relative mx-auto mt-[18px] w-max rounded-[18px] bg-white p-3.5 shadow-[0_12px_24px_-10px_rgba(0,0,0,.35)]">
+                      {qr ? (
+                        <img src={qr} alt={t.invitation.cardAlt} width={180} height={180} className="block h-[180px] w-[180px]" />
+                      ) : (
+                        <div className="h-[180px] w-[180px]" />
+                      )}
                     </div>
-                  ) : (
-                    <div className="rounded-xl bg-teal-50 border border-teal-200 p-3.5 flex items-center gap-2.5 text-sm font-semibold text-teal-900">
-                      <QrCode className="h-5 w-5 text-brand shrink-0" aria-hidden="true" />
-                      <span>{t.invitation.showAtEntrance}</span>
+                    <div className="relative px-[22px] pt-3 text-center text-sm text-white/90">
+                      {info.status === 'used' ? t.invitation.usedNotice : t.invitation.showQr}
                     </div>
-                  )}
-                </>
-              )}
+                  </>
+                )}
 
-              <dl className="divide-y divide-stone-100 border-t border-stone-200 text-sm">
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.invitation.guestName}</dt>
-                  <dd className="font-semibold text-stone-900 text-right">{info.name}</dd>
+                <div className="relative mt-[18px] flex justify-between gap-3 border-t-2 border-dashed border-white/35 px-[22px] pt-4 pb-5 text-[0.8125rem]">
+                  <span>
+                    <span className="block opacity-80">{t.invitation.validLabel}</span>
+                    <b className="text-base">{formatDateRange(info.validFrom, info.validTo, lang)}</b>
+                  </span>
+                  <span className="text-right">
+                    <span className="block opacity-80">{t.invitation.statusLabel}</span>
+                    <span
+                      className={`mt-0.5 inline-block rounded-full px-2.5 py-0.5 font-bold ${
+                        info.status === 'waiting'
+                          ? 'bg-[#DCFCE7] text-[#166534]'
+                          : info.status === 'used'
+                            ? 'bg-[#E0F2FE] text-[#075985]'
+                            : info.status === 'cancelled'
+                              ? 'bg-[#FEE2E2] text-[#991B1B]'
+                              : 'bg-[#F3F4F6] text-[#4B5563]'
+                      }`}
+                    >
+                      {info.status === 'waiting' ? `✓ ${t.invitation.validBadge}` : t.invitationStatus[info.status]}
+                    </span>
+                  </span>
                 </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.invitation.company}</dt>
-                  <dd className="font-medium text-stone-900 text-right">{info.company}</dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.invitation.dateLabel}</dt>
-                  <dd className="font-semibold text-stone-900 tabular-nums text-right">
-                    {formatDateRange(info.validFrom, info.validTo, lang)}
-                  </dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.invitation.hostLabel}</dt>
-                  <dd className="font-medium text-stone-900 text-right">{info.host}</dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
+              </section>
+
+              <section className="rounded-2xl border border-[#BBF7D0] bg-white px-5 py-4 shadow-[0_8px_20px_-12px_rgba(22,101,52,.35)]">
+                <dl className="grid grid-cols-[96px_1fr] gap-y-3 text-[0.9375rem]">
+                  <dt className="text-stone-500">{t.checkin.hostLabelShort}</dt>
+                  <dd className="font-semibold">{info.host}</dd>
                   <dt className="text-stone-500">{t.invitation.purposeLabel}</dt>
-                  <dd className="font-medium text-stone-900 text-right">{info.purpose}</dd>
-                </div>
-              </dl>
+                  <dd>
+                    <span className="inline-block rounded-full bg-brand px-2.5 py-0.5 text-[0.8125rem] font-semibold text-white">
+                      {info.purpose}
+                    </span>
+                  </dd>
+                </dl>
+              </section>
 
               {!isInvalid && (
-                <button
-                  type="button"
-                  onClick={() => openDownloadUrl(getInvitationCardPdfUrl(code))}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-50 transition-colors"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.invitation.downloadPdf}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openDownloadUrl(getInvitationCardPdfUrl(code))}
+                    className="h-[54px] rounded-[14px] bg-brand hover:bg-brand-hover text-base font-bold text-white inline-flex items-center justify-center gap-2.5"
+                  >
+                    <Download className="h-5 w-5" aria-hidden="true" />
+                    {t.invitation.downloadPdf}
+                  </button>
+                  <a
+                    href={getInvitationCardPngUrl(code)}
+                    download="undangan.png"
+                    className="h-[50px] rounded-[14px] border-[1.5px] border-[#0F766E] bg-white text-[0.9375rem] font-semibold text-[#0F766E] inline-flex items-center justify-center gap-2 hover:bg-[#F0FDFA]"
+                  >
+                    <ImageDown className="h-[18px] w-[18px]" aria-hidden="true" />
+                    {t.invitation.saveImage}
+                  </a>
+                </>
               )}
-            </section>
+              <p className="text-center text-[0.8125rem] leading-relaxed text-stone-500">{t.invitation.footNote}</p>
+            </>
           )}
         </div>
       </main>

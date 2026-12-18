@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  CheckCircle2,
+  CalendarCheck,
+  Check,
   ChevronDown,
   ChevronUp,
   Edit3,
+  History,
   RotateCcw,
-  Search,
+  UserRound,
 } from 'lucide-react';
 import {
   ApiError,
@@ -29,7 +30,7 @@ import { LanguageToggle } from '../components/LanguageToggle';
 import { LoadingState } from '../components/LoadingState';
 import { useToast } from '../components/ToastContext';
 import { useI18n } from '../i18n/I18nContext';
-import { formatWibDateTime, isWithinEditWindow } from '../utils/format';
+import { formatWibLongDate, formatWibTime, isWithinEditWindow } from '../utils/format';
 
 export function CheckinPage() {
   const { t, lang } = useI18n();
@@ -280,99 +281,93 @@ export function CheckinPage() {
 
   const canEdit = isWithinEditWindow(editableUntil);
 
+  const input = (err?: string) =>
+    `w-full h-12 rounded-[10px] border bg-white px-3.5 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand ${
+      err ? 'border-red-500' : 'border-stone-200'
+    }`;
+  const fieldError = (err?: string) => (err ? <span className="mt-1.5 block text-xs font-medium text-red-600">{err}</span> : null);
+  const hostDept = checkedInVisit ? site?.hosts.find((h) => h.name === checkedInVisit.host)?.department : undefined;
+
   return (
-    <div className="min-h-screen bg-stone-100 flex flex-col">
-      <header className="bg-white border-b border-stone-200 px-4 py-3">
+    <div className="min-h-screen flex flex-col bg-page">
+      <header className="phone-head px-5 py-3.5">
         <div className="max-w-lg mx-auto flex items-center justify-between gap-3">
-          <BrandMark siteName={site?.siteName ?? t.common.appName} logoUrl={site?.logoUrl} />
-          <LanguageToggle />
+          <BrandMark siteName={site?.siteName ?? t.common.appName} logoUrl={site?.logoUrl} tone="light" />
+          <LanguageToggle tone="light" />
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-5 sm:py-8">
+      <main className="flex-1 px-5 pt-6 pb-8">
         <div className="max-w-lg mx-auto">
           {loading ? (
-            <div className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+            <div className="rounded-2xl border border-stone-200 bg-white p-5">
               <LoadingState rows={5} />
             </div>
           ) : loadError || !site ? (
-            <ErrorBanner
-              message={loadError ?? 'Failed to load site info'}
-              onRetry={() => void initPage()}
-            />
+            <ErrorBanner message={loadError ?? 'Failed to load site info'} onRetry={() => void initPage()} />
           ) : checkedInVisit ? (
-            /* Checked-in confirmation screen */
-            <section
-              aria-labelledby="checked-in-heading"
-              className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-7 shadow-sm space-y-6"
-            >
-              <div className="text-center space-y-3">
-                <div className="mx-auto h-16 w-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                  <CheckCircle2 className="h-10 w-10" aria-hidden="true" />
+            /* Checked-in confirmation */
+            <section aria-labelledby="checked-in-heading" className="flex flex-col gap-[18px]">
+              <div className="hero relative overflow-hidden rounded-[20px] px-5 pt-6 pb-7 flex flex-col items-center text-center gap-2.5 shadow-[0_16px_30px_-16px_rgba(15,118,110,.8)]">
+                <div aria-hidden="true" className="absolute -left-10 -top-11 h-[150px] w-[150px] rounded-full bg-white/[.12]" />
+                <div aria-hidden="true" className="absolute -right-8 -bottom-[60px] h-[150px] w-[150px] rounded-full bg-white/[.09]" />
+                <div className="relative h-[76px] w-[76px] rounded-full bg-white/[.22] flex items-center justify-center">
+                  <div className="h-[52px] w-[52px] rounded-full bg-white flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(0,0,0,.25)]">
+                    <Check className="h-7 w-7 text-[#15803D]" strokeWidth={3} aria-hidden="true" />
+                  </div>
                 </div>
-                <h1
-                  id="checked-in-heading"
-                  className="text-2xl font-bold text-stone-900 text-balance"
-                >
+                <div className="relative text-[0.8125rem] font-bold uppercase tracking-[.08em] text-[#BBF7D0]">
+                  {t.checkin.checkedInKicker}
+                </div>
+                <h1 id="checked-in-heading" className="relative text-[1.75rem] font-bold leading-tight tracking-tight text-balance">
                   {checkedInVisit.type === 'returning'
-                    ? t.checkin.welcomeBackTitle.replace('{name}', checkedInVisit.name)
-                    : t.checkin.checkedInTitle}
+                    ? t.checkin.welcomeBackTitle.replace('{name}', checkedInVisit.name.split(' ')[0] ?? checkedInVisit.name)
+                    : t.checkin.thanksTitle.replace('{name}', checkedInVisit.name.split(' ')[0] ?? checkedInVisit.name)}
                 </h1>
-                {checkinStatus === 'already' && (
-                  <p className="text-sm text-stone-600">{t.checkin.alreadyCheckedInNote}</p>
-                )}
+                <p className="relative text-[0.9375rem] text-white/90">
+                  {checkinStatus === 'already' ? t.checkin.alreadyCheckedInNote : t.checkin.nothingMore}
+                </p>
               </div>
 
-              <dl className="divide-y divide-stone-100 border-y border-stone-200 text-sm">
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.checkin.nameLabel}</dt>
-                  <dd className="font-semibold text-stone-900 text-right">
-                    {checkedInVisit.name}
-                  </dd>
+              <div className="overflow-hidden rounded-[14px] border border-[#BBF7D0] bg-white shadow-[0_8px_20px_-12px_rgba(22,101,52,.35)]">
+                <div className="flex items-baseline justify-between px-5 py-4 bg-gradient-to-r from-[#DCFCE7] to-[#E0F2FE] border-b border-[#BBF7D0]">
+                  <span className="text-sm font-medium text-[#14532D]">
+                    {formatWibLongDate(checkedInVisit.checkedInAt, lang)}
+                  </span>
+                  <span className="text-2xl font-bold tabular-nums text-[#14532D]">
+                    {formatWibTime(checkedInVisit.checkedInAt)}{' '}
+                    <span className="text-sm font-semibold text-[#0F766E]">{t.common.wibSuffix}</span>
+                  </span>
                 </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.checkin.companyLabel}</dt>
-                  <dd className="font-medium text-stone-900 text-right">
-                    {checkedInVisit.company}
-                  </dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.checkin.visitingLabel}</dt>
-                  <dd className="font-semibold text-stone-900 text-right">
+                <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-3 px-5 pt-3.5 pb-4 text-[0.9375rem]">
+                  <dt className="text-stone-500">{t.checkin.nameShort}</dt>
+                  <dd className="font-semibold">{checkedInVisit.name}</dd>
+                  <dt className="text-stone-500">{t.checkin.hostLabelShort}</dt>
+                  <dd className="font-semibold">
                     {checkedInVisit.host}
+                    {hostDept && <span className="font-normal text-stone-500"> · {hostDept}</span>}
                   </dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
                   <dt className="text-stone-500">{t.checkin.purposeSummaryLabel}</dt>
-                  <dd className="font-medium text-stone-900 text-right">
-                    {checkedInVisit.purpose}
+                  <dd>
+                    <span className="inline-block rounded-full bg-brand px-2.5 py-0.5 text-[0.8125rem] font-semibold text-white">
+                      {checkedInVisit.purpose}
+                    </span>
                   </dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.checkin.peopleSummaryLabel}</dt>
-                  <dd className="font-medium text-stone-900 tabular-nums text-right">
-                    {checkedInVisit.peopleCount}{' '}
-                    {checkedInVisit.peopleCount === 1
-                      ? t.common.personUnit
-                      : t.common.peopleUnit}
+                  <dt className="text-stone-500">{t.checkin.groupLabel}</dt>
+                  <dd className="font-semibold">
+                    {checkedInVisit.peopleCount} {checkedInVisit.peopleCount === 1 ? t.common.personUnit : t.common.peopleUnit}
                   </dd>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <dt className="text-stone-500">{t.checkin.timeLabel}</dt>
-                  <dd className="font-mono text-stone-900 tabular-nums text-right">
-                    {formatWibDateTime(checkedInVisit.checkedInAt, lang)} {t.common.wibSuffix}
-                  </dd>
-                </div>
-              </dl>
+                  <dt className="text-stone-500">{t.checkin.companyShort}</dt>
+                  <dd className="font-semibold">{checkedInVisit.company}</dd>
+                </dl>
+              </div>
 
               {editingVisit && (
-                <form
-                  onSubmit={handleSaveEditVisit}
-                  className="rounded-xl bg-stone-50 border border-stone-200 p-4 space-y-4"
-                >
+                <form onSubmit={handleSaveEditVisit} className="rounded-[14px] border border-stone-200 bg-white p-5 space-y-4">
                   {editError && <ErrorBanner message={editError} />}
                   <HostPurposeFields
                     idPrefix="edit-my-visit"
+                    size="large"
                     hosts={site.hosts}
                     purposes={site.purposes}
                     selectedHost={editHost}
@@ -388,14 +383,14 @@ export function CheckinPage() {
                     <button
                       type="button"
                       onClick={() => setEditingVisit(false)}
-                      className="flex-1 min-h-[44px] rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+                      className="flex-1 h-12 rounded-xl border border-stone-300 bg-white text-[0.9375rem] font-semibold text-stone-700 hover:bg-stone-50"
                     >
                       {t.common.cancel}
                     </button>
                     <button
                       type="submit"
                       disabled={editSaving}
-                      className="flex-1 min-h-[44px] rounded-xl bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                      className="flex-1 h-12 rounded-xl bg-brand hover:bg-brand-hover text-[0.9375rem] font-semibold text-white disabled:opacity-60"
                     >
                       {editSaving ? t.common.saving : t.checkin.saveChanges}
                     </button>
@@ -403,136 +398,117 @@ export function CheckinPage() {
                 </form>
               )}
 
-              <div className="space-y-3">
+              <div className="flex flex-col gap-2.5">
                 {canEdit && !editingVisit && (
-                  <button
-                    type="button"
-                    onClick={openEditVisit}
-                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold text-stone-800 hover:bg-stone-50 transition-colors"
-                  >
-                    <Edit3 className="h-4 w-4" aria-hidden="true" />
-                    <span>{t.checkin.changeVisit}</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={openEditVisit}
+                      className="h-[52px] inline-flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#0F766E] bg-white text-base font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
+                    >
+                      <Edit3 className="h-4 w-4" aria-hidden="true" />
+                      {t.checkin.changeVisit}
+                    </button>
+                    {editableUntil && (
+                      <div className="text-center text-[0.8125rem] text-stone-500">
+                        {t.checkin.editableUntil.replace('{time}', formatWibTime(editableUntil))}
+                      </div>
+                    )}
+                  </>
                 )}
-
                 <button
                   type="button"
                   onClick={handleForget}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors"
+                  className="self-center inline-flex items-center gap-2 px-3 py-2.5 text-[0.9375rem] font-semibold text-brand hover:underline"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.checkin.notYou}</span>
+                  {t.checkin.notYou}
                 </button>
               </div>
             </section>
           ) : (
             /* Visitor check-in form */
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-bold text-stone-900">
-                    {t.checkin.title}
-                  </h1>
-                  <p className="mt-1 text-sm text-stone-600">{t.checkin.subtitle}</p>
-                </div>
+            <div className="flex flex-col gap-[18px]">
+              <div className="hero relative overflow-hidden rounded-[18px] px-5 pt-[22px] pb-6 shadow-[0_14px_28px_-14px_rgba(15,118,110,.7)]">
+                <div aria-hidden="true" className="absolute -right-[34px] -top-[38px] h-[140px] w-[140px] rounded-full bg-white/[.13]" />
+                <div aria-hidden="true" className="absolute right-[46px] -bottom-14 h-[110px] w-[110px] rounded-full bg-white/[.09]" />
+                <h1 className="relative mb-1.5 text-[1.75rem] font-bold tracking-tight">{t.checkin.title}</h1>
+                <p className="relative max-w-[290px] text-[0.9375rem] leading-relaxed text-white/90">{t.checkin.heroBody}</p>
+              </div>
 
-                {/* "Been here before?" toggle and inline lookup panel */}
-                <div className="border border-stone-200 rounded-xl bg-stone-50">
-                  <button
-                    type="button"
-                    aria-expanded={lookupOpen}
-                    onClick={() => {
-                      setLookupOpen((v) => !v);
-                      setLookupMsg(null);
-                    }}
-                    className="w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between text-sm font-semibold text-brand hover:bg-stone-100/70 rounded-xl transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Search className="h-4 w-4" aria-hidden="true" />
-                      {t.checkin.beenHereBefore}
-                    </span>
-                    {lookupOpen ? (
-                      <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-
-                  {lookupOpen && (
-                    <form
-                      onSubmit={handleLookupSubmit}
-                      className="px-4 pb-4 pt-2 border-t border-stone-200 space-y-3"
-                    >
-                      <p className="text-xs font-medium text-stone-600">
-                        {t.checkin.lookupTitle}
-                      </p>
-                      <div>
-                        <label
-                          htmlFor="lookup-phone"
-                          className="block text-xs font-semibold text-stone-700 mb-1"
-                        >
-                          {t.checkin.lookupPhoneLabel}
-                        </label>
-                        <input
-                          id="lookup-phone"
-                          type="tel"
-                          autoComplete="tel"
-                          value={lookupPhone}
-                          onChange={(e) => setLookupPhone(e.target.value)}
-                          placeholder={t.checkin.phonePlaceholder}
-                          className="w-full min-h-[44px] rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-base text-stone-900 focus:outline-none focus:border-brand"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="lookup-name"
-                          className="block text-xs font-semibold text-stone-700 mb-1"
-                        >
-                          {t.checkin.lookupNameLabel}
-                        </label>
-                        <input
-                          id="lookup-name"
-                          type="text"
-                          autoComplete="name"
-                          value={lookupName}
-                          onChange={(e) => setLookupName(e.target.value)}
-                          placeholder={t.checkin.namePlaceholder}
-                          className="w-full min-h-[44px] rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-base text-stone-900 focus:outline-none focus:border-brand"
-                        />
-                      </div>
-                      {lookupMsg && (
-                        <p
-                          role="status"
-                          className={`text-xs font-medium ${
-                            lookupMsg.type === 'found'
-                              ? 'text-emerald-700'
-                              : 'text-red-600'
-                          }`}
-                        >
-                          {lookupMsg.text}
-                        </p>
-                      )}
-                      <button
-                        type="submit"
-                        disabled={lookupLoading}
-                        className="w-full min-h-[44px] rounded-xl bg-stone-900 hover:bg-stone-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 transition-colors"
-                      >
-                        {lookupLoading ? t.checkin.lookupSearching : t.checkin.lookupButton}
-                      </button>
-                    </form>
-                  )}
-                </div>
-
-                {submitError && <ErrorBanner message={submitError} />}
-
-                <form onSubmit={handleCheckinSubmit} noValidate className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="visitor-name"
-                      className="block text-sm font-semibold text-stone-800 mb-1.5"
-                    >
-                      {t.checkin.nameLabel}
+              {/* Been here before: look up by phone + name */}
+              <div className="rounded-xl border border-[#BBF7D0] bg-gradient-to-r from-[#DCFCE7] to-[#E0F2FE]">
+                <button
+                  type="button"
+                  aria-expanded={lookupOpen}
+                  onClick={() => {
+                    setLookupOpen((v) => !v);
+                    setLookupMsg(null);
+                  }}
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-[0.9375rem] font-semibold text-[#14532D]"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <History className="h-[18px] w-[18px]" aria-hidden="true" />
+                    {t.checkin.lookupToggle}
+                  </span>
+                  {lookupOpen ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+                </button>
+                {lookupOpen && (
+                  <form onSubmit={handleLookupSubmit} className="px-4 pb-4 pt-1 space-y-3">
+                    <p className="text-[0.8125rem] text-[#166534]">{t.checkin.lookupTitle}</p>
+                    <label className="block text-sm font-semibold text-stone-800">
+                      {t.checkin.lookupPhoneLabel}
+                      <input
+                        id="lookup-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        inputMode="tel"
+                        value={lookupPhone}
+                        onChange={(e) => setLookupPhone(e.target.value)}
+                        placeholder={t.checkin.phonePlaceholder}
+                        className={`${input()} mt-1.5`}
+                      />
                     </label>
+                    <label className="block text-sm font-semibold text-stone-800">
+                      {t.checkin.lookupNameLabel}
+                      <input
+                        id="lookup-name"
+                        type="text"
+                        autoComplete="name"
+                        value={lookupName}
+                        onChange={(e) => setLookupName(e.target.value)}
+                        placeholder={t.checkin.namePlaceholder}
+                        className={`${input()} mt-1.5`}
+                      />
+                    </label>
+                    {lookupMsg && (
+                      <p role="status" className={`text-[0.8125rem] font-medium ${lookupMsg.type === 'found' ? 'text-[#166534]' : 'text-red-600'}`}>
+                        {lookupMsg.text}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={lookupLoading}
+                      className="w-full h-12 rounded-xl bg-[#14532D] hover:bg-[#052E16] text-[0.9375rem] font-semibold text-white disabled:opacity-60"
+                    >
+                      {lookupLoading ? t.checkin.lookupSearching : t.checkin.lookupButton}
+                    </button>
+                  </form>
+                )}
+              </div>
+
+              {submitError && <ErrorBanner message={submitError} />}
+
+              <form onSubmit={handleCheckinSubmit} noValidate className="flex flex-col gap-[18px]">
+                <section className="rounded-[14px] border border-[#BBF7D0] border-t-4 border-t-[#16A34A] bg-white p-5 space-y-4 shadow-[0_8px_20px_-12px_rgba(22,101,52,.35)]">
+                  <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[.06em] text-[#166534]">
+                    <span className="h-7 w-7 rounded-lg bg-brand text-white flex items-center justify-center">
+                      <UserRound className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    {t.checkin.sectionYou}
+                  </div>
+                  <label className="block text-sm font-semibold text-stone-900">
+                    <span className="block mb-1.5">{t.checkin.nameLabel}</span>
                     <input
                       id="visitor-name"
                       name="name"
@@ -543,24 +519,12 @@ export function CheckinPage() {
                       onChange={(e) => setName(e.target.value)}
                       placeholder={t.checkin.namePlaceholder}
                       aria-invalid={Boolean(fieldErrors.name)}
-                      className={`w-full min-h-[44px] rounded-xl border bg-white px-3.5 py-2.5 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-brand ${
-                        fieldErrors.name ? 'border-red-500' : 'border-stone-300'
-                      }`}
+                      className={input(fieldErrors.name)}
                     />
-                    {fieldErrors.name && (
-                      <p className="mt-1.5 text-xs font-medium text-red-600">
-                        {fieldErrors.name}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="visitor-company"
-                      className="block text-sm font-semibold text-stone-800 mb-1.5"
-                    >
-                      {t.checkin.companyLabel}
-                    </label>
+                    {fieldError(fieldErrors.name)}
+                  </label>
+                  <label className="block text-sm font-semibold text-stone-900">
+                    <span className="block mb-1.5">{t.checkin.companyLabel}</span>
                     <input
                       id="visitor-company"
                       name="organization"
@@ -571,47 +535,46 @@ export function CheckinPage() {
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder={t.checkin.companyPlaceholder}
                       aria-invalid={Boolean(fieldErrors.company)}
-                      className={`w-full min-h-[44px] rounded-xl border bg-white px-3.5 py-2.5 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-brand ${
-                        fieldErrors.company ? 'border-red-500' : 'border-stone-300'
-                      }`}
+                      className={input(fieldErrors.company)}
                     />
-                    {fieldErrors.company && (
-                      <p className="mt-1.5 text-xs font-medium text-red-600">
-                        {fieldErrors.company}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="visitor-phone"
-                      className="block text-sm font-semibold text-stone-800 mb-1.5"
+                    {fieldError(fieldErrors.company)}
+                  </label>
+                  <label className="block text-sm font-semibold text-stone-900">
+                    <span className="block mb-1.5">{t.checkin.phoneLabel}</span>
+                    <span
+                      className={`flex h-12 overflow-hidden rounded-[10px] border bg-white focus-within:border-[#15803D] ${
+                        fieldErrors.phone ? 'border-red-500' : 'border-stone-200'
+                      }`}
                     >
-                      {t.checkin.phoneLabel}
-                    </label>
-                    <input
-                      id="visitor-phone"
-                      name="tel"
-                      type="tel"
-                      autoComplete="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder={t.checkin.phonePlaceholder}
-                      aria-invalid={Boolean(fieldErrors.phone)}
-                      className={`w-full min-h-[44px] rounded-xl border bg-white px-3.5 py-2.5 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-brand ${
-                        fieldErrors.phone ? 'border-red-500' : 'border-stone-300'
-                      }`}
-                    />
-                    {fieldErrors.phone && (
-                      <p className="mt-1.5 text-xs font-medium text-red-600">
-                        {fieldErrors.phone}
-                      </p>
-                    )}
-                  </div>
+                      <span className="flex items-center px-3 bg-[#DCFCE7] border-r border-stone-200 font-semibold text-[#166534]">+62</span>
+                      <input
+                        id="visitor-phone"
+                        name="tel"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel-national"
+                        required
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="812 3456 7890"
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        className="flex-1 min-w-0 px-3.5 text-base font-normal text-stone-900 placeholder:text-stone-400 focus:outline-none"
+                      />
+                    </span>
+                    {fieldError(fieldErrors.phone)}
+                  </label>
+                </section>
 
+                <section className="rounded-[14px] border border-[#BAE6FD] border-t-4 border-t-[#0EA5E9] bg-white p-5 space-y-4 shadow-[0_8px_20px_-12px_rgba(2,132,199,.35)]">
+                  <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[.06em] text-[#075985]">
+                    <span className="h-7 w-7 rounded-lg bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white flex items-center justify-center">
+                      <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    {t.checkin.sectionVisit}
+                  </div>
                   <HostPurposeFields
                     idPrefix="visitor"
+                    size="large"
                     hosts={site.hosts}
                     purposes={site.purposes}
                     selectedHost={selectedHost}
@@ -626,45 +589,33 @@ export function CheckinPage() {
                     purposeError={fieldErrors.purpose}
                     peopleError={fieldErrors.peopleCount}
                   />
+                </section>
 
-                  <div className="pt-1">
-                    <label className="flex items-start gap-3 cursor-pointer select-none min-h-[44px] py-1">
-                      <input
-                        type="checkbox"
-                        checked={remember}
-                        onChange={(e) => setRemember(e.target.checked)}
-                        className="mt-0.5 h-5 w-5 rounded border-stone-300 accent-teal-700 shrink-0"
-                      />
-                      <span className="space-y-1">
-                        <span className="block text-sm font-semibold text-stone-800">
-                          {t.checkin.rememberMe}
-                        </span>
-                        <span className="block text-xs text-stone-500 leading-relaxed">
-                          {t.checkin.retentionNotice}
-                        </span>
-                      </span>
-                    </label>
-                  </div>
+                <label className="flex items-start gap-3 cursor-pointer select-none rounded-[14px] border border-stone-200 bg-white/80 px-4 py-3.5">
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 rounded border-stone-300 shrink-0"
+                  />
+                  <span>
+                    <span className="block text-[0.9375rem] font-semibold text-stone-900">{t.checkin.rememberMe}</span>
+                    <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-stone-500">{t.checkin.retentionNotice}</span>
+                  </span>
+                </label>
 
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full min-h-[48px] rounded-xl bg-brand hover:bg-brand-hover px-5 py-3 text-base font-semibold text-white transition-colors disabled:opacity-60"
-                  >
-                    {submitting ? t.checkin.submitting : t.checkin.submitButton}
-                  </button>
-                </form>
-              </div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="h-14 rounded-[14px] bg-brand hover:bg-brand-hover text-[1.0625rem] font-bold text-white disabled:opacity-60"
+                >
+                  {submitting ? t.checkin.submitting : t.checkin.submitButton}
+                </button>
+              </form>
             </div>
           )}
         </div>
       </main>
-
-      <footer className="py-4 px-4 text-center text-xs text-stone-500">
-        <Link to="/staff/login" className="hover:text-stone-800 underline underline-offset-2">
-          {t.common.staffPortalLink}
-        </Link>
-      </footer>
     </div>
   );
 }

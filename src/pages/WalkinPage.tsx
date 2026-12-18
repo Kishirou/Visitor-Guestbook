@@ -7,10 +7,7 @@ import {
   type VisitorSummary,
 } from '../api';
 import { ErrorBanner } from '../components/ErrorBanner';
-import {
-  HostPurposeFields,
-  OTHER_HOST_VALUE,
-} from '../components/HostPurposeFields';
+import { HostPurposeFields, OTHER_HOST_VALUE, initialsOf } from '../components/HostPurposeFields';
 import { LoadingState } from '../components/LoadingState';
 import { useStaff } from '../components/StaffLayout';
 import { useToast } from '../components/ToastContext';
@@ -21,8 +18,6 @@ export function WalkinPage() {
   const { t, lang } = useI18n();
   const { site, handleStaffError } = useStaff();
   const { showToast } = useToast();
-
-  const [mode, setMode] = useState<'search' | 'new'>('search');
 
   // Search returning visitors
   const [query, setQuery] = useState('');
@@ -156,85 +151,53 @@ export function WalkinPage() {
     }
   };
 
-  const showForm = mode === 'new' || selectedVisitor !== null;
+  const field = (err?: string) =>
+    `w-full h-11 rounded-[10px] border bg-white px-3 text-[0.9375rem] text-stone-900 focus:outline-none focus:border-brand ${
+      err ? 'border-red-500' : 'border-stone-200'
+    }`;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-stone-900">{t.walkin.title}</h1>
-        <p className="mt-1 text-sm text-stone-600">{t.walkin.subtitle}</p>
-      </div>
-
-      {/* Mode segmented control */}
-      <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1 gap-1">
-        <button
-          type="button"
-          onClick={() => {
-            setMode('search');
-            resetForm();
-          }}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
-            mode === 'search'
-              ? 'bg-brand text-white'
-              : 'text-stone-600 hover:text-stone-900'
-          }`}
-        >
-          <Search className="h-4 w-4" aria-hidden="true" />
-          <span>{t.walkin.searchTab}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode('new');
-            resetForm();
-          }}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
-            mode === 'new'
-              ? 'bg-brand text-white'
-              : 'text-stone-600 hover:text-stone-900'
-          }`}
-        >
-          <UserPlus className="h-4 w-4" aria-hidden="true" />
-          <span>{t.walkin.newTab}</span>
-        </button>
+        <h1 className="text-[1.625rem] font-bold tracking-tight text-stone-900">{t.walkin.title}</h1>
+        <p className="mt-1 text-[0.9375rem] text-stone-600">{t.walkin.subtitle}</p>
       </div>
 
       {lastCheckedInName && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-center gap-2.5 text-sm font-medium text-emerald-900"
+          className="rounded-xl border border-[#86EFAC] bg-gradient-to-r from-[#DCFCE7] to-[#F0FDF4] px-4 py-3 flex items-center gap-2.5 text-sm font-semibold text-[#14532D]"
         >
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" aria-hidden="true" />
-          <span>
-            {t.walkin.checkedInSuccess.replace('{name}', lastCheckedInName)}
-          </span>
+          <CheckCircle2 className="h-5 w-5 text-[#16A34A] shrink-0" aria-hidden="true" />
+          <span>{t.walkin.checkedInSuccess.replace('{name}', lastCheckedInName)}</span>
         </div>
       )}
 
-      {/* Search panel */}
-      {mode === 'search' && !selectedVisitor && (
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
-          <div>
-            <label
-              htmlFor="walkin-search-input"
-              className="block text-sm font-semibold text-stone-800 mb-1.5"
-            >
-              {t.common.search}
-            </label>
-            <div className="relative">
-              <Search
-                className="h-4 w-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"
-                aria-hidden="true"
-              />
-              <input
-                id="walkin-search-input"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t.walkin.searchPlaceholder}
-                className="w-full min-h-[44px] rounded-xl border border-stone-300 bg-white pl-10 pr-4 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-brand"
-              />
-            </div>
+      <div className="flex flex-wrap gap-[22px] items-start">
+        {/* Find a returning guest */}
+        <section className="flex-[2_1_340px] min-w-0 rounded-2xl border border-stone-200 bg-white p-5 space-y-3.5">
+          <div className="flex items-center gap-2.5 text-base font-semibold">
+            <span className="h-8 w-8 rounded-[10px] bg-gradient-to-br from-[#E0F2FE] to-[#DBEAFE] text-[#0369A1] flex items-center justify-center">
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </span>
+            {t.walkin.searchTitle}
+          </div>
+          <div className="relative">
+            <Search className="h-4 w-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              id="walkin-search-input"
+              type="search"
+              aria-label={t.walkin.searchTitle}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.walkin.searchPlaceholder}
+              className="w-full h-12 rounded-xl border-2 border-[#0EA5E9] bg-white pl-10 pr-24 text-[0.9375rem] text-stone-900 shadow-[0_0_0_4px_rgba(14,165,233,.12)] focus:outline-none"
+            />
+            {query.trim().length >= 2 && !searching && (
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-500">
+                {t.walkin.resultsCount.replace('{n}', String(results.length))}
+              </span>
+            )}
           </div>
 
           {searchError && <ErrorBanner message={searchError} />}
@@ -242,137 +205,127 @@ export function WalkinPage() {
           {searching ? (
             <LoadingState rows={3} />
           ) : query.trim().length < 2 ? (
-            <p className="text-sm text-stone-500 py-4 text-center">
-              {t.walkin.searchHint}
-            </p>
+            <p className="text-sm text-stone-500">{t.walkin.searchHint}</p>
           ) : results.length === 0 ? (
-            <p className="text-sm text-stone-500 py-4 text-center">
-              {t.walkin.noMatches}
-            </p>
+            <p className="text-sm text-stone-500">{t.walkin.noMatches}</p>
           ) : (
-            <ul className="divide-y divide-stone-200 border border-stone-200 rounded-xl overflow-hidden">
-              {results.map((v) => (
-                <li key={v.id}>
-                  <button
-                    type="button"
-                    onClick={() => pickVisitor(v)}
-                    className="w-full text-left px-4 py-3.5 hover:bg-stone-50 flex items-center justify-between gap-4 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-semibold text-stone-900 truncate">
-                        {v.name}
-                      </div>
-                      <div className="text-xs text-stone-600 truncate">
-                        {v.company}
-                        {v.phone ? ` · ${v.phone}` : ''}
-                      </div>
-                      {v.lastVisitAt && (
-                        <div className="mt-0.5 text-xs text-stone-400 tabular-nums">
-                          {t.walkin.lastVisitLabel}:{' '}
-                          {formatWibDateTime(v.lastVisitAt, lang)}
-                        </div>
-                      )}
-                    </div>
-                    <span className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 shrink-0">
-                      {t.walkin.selectVisitor}
-                    </span>
-                  </button>
-                </li>
-              ))}
+            <ul className="space-y-2">
+              {results.map((v) => {
+                const on = selectedVisitor?.id === v.id;
+                return (
+                  <li key={v.id}>
+                    <button
+                      type="button"
+                      onClick={() => pickVisitor(v)}
+                      className={`w-full text-left rounded-xl border px-3 py-3 flex items-center gap-3 transition-colors ${
+                        on
+                          ? 'border-[#86EFAC] bg-gradient-to-r from-[#F0FDF4] to-white'
+                          : 'border-stone-200 hover:bg-stone-50'
+                      }`}
+                    >
+                      <span className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-[#E0F2FE] to-[#BAE6FD] text-[#075985] flex items-center justify-center text-[0.8125rem] font-bold">
+                        {initialsOf(v.name)}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block font-semibold text-stone-900 truncate">{v.name}</span>
+                        <span className="block text-[0.8125rem] text-stone-600 truncate">
+                          {v.company} · {v.phone || '—'}
+                        </span>
+                        {v.lastVisitAt && (
+                          <span className="block text-xs text-stone-400 truncate">
+                            {t.walkin.lastShort} {formatWibDateTime(v.lastVisitAt, lang)}
+                            {v.lastHost ? `: ${v.lastHost}` : ''}
+                            {v.lastPurpose ? ` · ${v.lastPurpose}` : ''}
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                          on ? 'bg-[#DCFCE7] text-[#166534]' : 'border border-stone-300 bg-white text-stone-700'
+                        }`}
+                      >
+                        {on ? `✓ ${t.walkin.used}` : t.walkin.use}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
-        </div>
-      )}
+          <p className="text-sm text-stone-600">
+            {t.walkin.notFound}{' '}
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                setName(query.trim());
+                window.setTimeout(() => document.getElementById('walkin-name')?.focus(), 0);
+              }}
+              className="font-semibold text-brand hover:underline"
+            >
+              {t.walkin.fillAsNew}
+            </button>
+          </p>
+        </section>
 
-      {/* Check-in form (for New walk-in or selected Returning visitor) */}
-      {showForm && (
+        {/* Visit form */}
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-4"
+          className="flex-[3_1_460px] min-w-0 rounded-2xl border border-stone-200 bg-white p-5 space-y-4"
         >
-          {selectedVisitor && (
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-stone-200">
-              <div className="text-sm font-semibold text-stone-900">
-                {selectedVisitor.name} — {selectedVisitor.company}
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedVisitor(null)}
-                className="text-xs font-semibold text-brand hover:underline whitespace-nowrap"
-              >
-                {t.walkin.clearSelection}
-              </button>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-base font-semibold">
+              <span className="h-8 w-8 rounded-[10px] bg-gradient-to-br from-[#DCFCE7] to-[#CCFBF1] text-[#166534] flex items-center justify-center">
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+              </span>
+              {t.walkin.formTitle}
             </div>
-          )}
+            {selectedVisitor && (
+              <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-xs font-semibold text-[#075985]">
+                {t.walkin.prefilled}
+              </span>
+            )}
+          </div>
 
           {submitError && <ErrorBanner message={submitError} />}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="walkin-name"
-                className="block text-sm font-semibold text-stone-800 mb-1.5"
-              >
-                {t.checkin.nameLabel}
-              </label>
+            <label className="block text-sm font-semibold text-stone-800">
+              <span className="block mb-1.5">{t.checkin.nameLabel}</span>
               <input
                 id="walkin-name"
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:border-brand ${
-                  fieldErrors.name ? 'border-red-500' : 'border-stone-300'
-                }`}
+                className={field(fieldErrors.name)}
               />
-              {fieldErrors.name && (
-                <p className="mt-1 text-xs font-medium text-red-600">
-                  {fieldErrors.name}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="walkin-company"
-                className="block text-sm font-semibold text-stone-800 mb-1.5"
-              >
-                {t.checkin.companyLabel}
-              </label>
+              {fieldErrors.name && <span className="mt-1 block text-xs font-medium text-red-600">{fieldErrors.name}</span>}
+            </label>
+            <label className="block text-sm font-semibold text-stone-800">
+              <span className="block mb-1.5">{t.checkin.companyLabel}</span>
               <input
                 id="walkin-company"
                 type="text"
                 required
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                className={`w-full min-h-[44px] rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:border-brand ${
-                  fieldErrors.company ? 'border-red-500' : 'border-stone-300'
-                }`}
+                className={field(fieldErrors.company)}
               />
-              {fieldErrors.company && (
-                <p className="mt-1 text-xs font-medium text-red-600">
-                  {fieldErrors.company}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="walkin-phone"
-              className="block text-sm font-semibold text-stone-800 mb-1.5"
-            >
-              {t.walkin.phoneOptionalLabel}
+              {fieldErrors.company && <span className="mt-1 block text-xs font-medium text-red-600">{fieldErrors.company}</span>}
             </label>
-            <input
-              id="walkin-phone"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder={t.checkin.phonePlaceholder}
-              className="w-full min-h-[44px] rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:outline-none focus:border-brand"
-            />
+            <label className="block text-sm font-semibold text-stone-800 sm:col-span-2">
+              <span className="block mb-1.5">{t.walkin.phoneOptionalLabel}</span>
+              <input
+                id="walkin-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder={t.checkin.phonePlaceholder}
+                className={field()}
+              />
+            </label>
           </div>
 
           <HostPurposeFields
@@ -392,17 +345,24 @@ export function WalkinPage() {
             peopleError={fieldErrors.peopleCount}
           />
 
-          <div className="pt-2">
+          <div className="flex justify-end gap-2.5 pt-2 border-t border-stone-100">
+            <button
+              type="button"
+              onClick={resetForm}
+              className="h-11 rounded-[10px] border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+            >
+              {t.walkin.clearForm}
+            </button>
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto min-h-[46px] rounded-xl bg-brand hover:bg-brand-hover px-6 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-60"
+              className="h-11 rounded-[10px] bg-brand hover:bg-brand-hover px-5 text-sm font-semibold text-white disabled:opacity-60"
             >
               {submitting ? t.checkin.submitting : t.walkin.checkInButton}
             </button>
           </div>
         </form>
-      )}
+      </div>
     </div>
   );
 }

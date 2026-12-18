@@ -249,7 +249,6 @@ export interface UpdateUserBody {
 
 export interface UpdateSettingsBody {
   siteName: string;
-  logoUrl: string | null;
   retentionDays: number;
   duplicateWindowMinutes: number;
   operatorsCanInvite: boolean;

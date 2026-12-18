@@ -1,0 +1,23 @@
+[Unit]
+Description=Visitor Guestbook
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=guestbook
+Group=guestbook
+WorkingDirectory=/opt/guestbook/server
+EnvironmentFile=/etc/guestbook.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env node src/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/guestbook/data
+
+[Install]
+WantedBy=multi-user.target

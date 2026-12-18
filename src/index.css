@@ -1,48 +1,235 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* "Front-Desk Crisp" palette. The stone scale is retuned to the crisp grey-green
+   neutrals so every page picks it up without touching its class names. */
+@theme {
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-stone-50: #F3F5F4;
+  --color-stone-100: #EEF2F0;
+  --color-stone-200: #D6DDD9;
+  --color-stone-300: #D1D5DB;
+  --color-stone-400: #9CA3AF;
+  --color-stone-500: #6B7280;
+  --color-stone-600: #4B5563;
+  --color-stone-700: #374151;
+  --color-stone-800: #1F2937;
+  --color-stone-900: #111827;
+
+  --color-teal-50: #F0FDF4;
+  --color-teal-200: #BBF7D0;
+  --color-teal-700: #15803D;
+  --color-teal-800: #166534;
+  --color-teal-900: #14532D;
+
+  --color-sage: #E6EFEA;
+}
 
 :root {
-  --brand: #0f766e;
-  --brand-hover: #0d625b;
-  --brand-soft: #f0fdfa;
-  --brand-border: #99f6e4;
+  --brand: #166534;
+  --brand-hover: #14532D;
+  --brand-grad: linear-gradient(135deg, #15803D 0%, #0F766E 100%);
+  --brand-grad-hover: linear-gradient(135deg, #166534 0%, #115E59 100%);
+  --hero-grad: linear-gradient(120deg, #15803D 0%, #0F766E 55%, #0E7490 100%);
+  --page-grad: linear-gradient(160deg, #DCFCE7 0%, #F3F5F4 38%, #E0F2FE 100%);
+  --phone-head: linear-gradient(90deg, #064E3B, #0F3D3A, #0C4A6E);
+  --sidebar: linear-gradient(180deg, #052E16 0%, #064E3B 45%, #0F3D3A 100%);
+  --brand-soft: #F0FDF4;
+  --brand-border: #BBF7D0;
 }
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--font-sans);
+    color: #111827;
   }
-
-  code, pre, .font-mono {
-    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Bigger screens get a bigger base size, so text and spacing grow with the screen instead of floating in empty space. */
+  @media (min-width: 1536px) { html { font-size: 17px; } }
+  @media (min-width: 1920px) { html { font-size: 18px; } }
+  @media (min-width: 2560px) { html { font-size: 22px; } }
+  @media (min-width: 3400px) { html { font-size: 28px; } }
+  body {
+    background: #F3F5F4;
   }
-
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   a[href] {
     cursor: pointer;
   }
+  input[type="checkbox"], input[type="radio"] {
+    accent-color: #15803D;
+  }
 }
 
+.bg-page { background: var(--page-grad); }
+
+/* Primary actions use the green gradient. */
 .bg-brand {
-  background-color: var(--brand);
+  background-color: #15803D;
+  background-image: var(--brand-grad);
+}
+.bg-brand:is(button, a) {
+  box-shadow: 0 8px 16px -8px rgba(15, 118, 110, .8);
 }
 .hover\:bg-brand-hover:hover {
-  background-color: var(--brand-hover);
+  background-color: #166534;
+  background-image: var(--brand-grad-hover);
 }
-.text-brand {
-  color: var(--brand);
-}
-.border-brand {
-  border-color: var(--brand);
-}
-.bg-brand-soft {
-  background-color: var(--brand-soft);
-}
-.ring-brand:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+.text-brand { color: var(--brand); }
+.border-brand { border-color: #15803D; }
+.focus\:border-brand:focus { border-color: #15803D; box-shadow: 0 0 0 3px rgba(21, 128, 61, .15); }
+.bg-brand-soft { background-color: var(--brand-soft); }
+.ring-brand:focus-visible { outline: 2px solid #15803D; outline-offset: 2px; }
+.bg-sage { background-color: #E6EFEA; }
+
+/* Cards: white, soft border, gentle lift. */
+.bg-white.rounded-2xl.border,
+.bg-white.rounded-xl.border-stone-200 {
+  box-shadow: 0 14px 26px -20px rgba(15, 23, 42, .45);
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Staff sidebar (dark) and its menu items. */
+.sidebar { background: var(--sidebar); }
+.sidebar-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  color: #CFE8DD; font-size: 0.875rem; font-weight: 500; white-space: nowrap;
+  transition: background-color .15s, color .15s;
 }
+.sidebar-link:hover { background: rgba(255, 255, 255, .09); color: #FFFFFF; }
+.sidebar-link.active {
+  background: linear-gradient(135deg, #4ADE80, #2DD4BF);
+  color: #052E16; font-weight: 700;
+  box-shadow: 0 8px 18px -8px rgba(45, 212, 191, .8);
+}
+
+/* Light header with a three-colour line underneath. */
+.staff-header {
+  background: linear-gradient(90deg, #F0FDF4 0%, #FFFFFF 45%, #F0F9FF 100%);
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, #16A34A, #0EA5E9, #7C3AED) 1;
+  box-shadow: 0 6px 18px -12px rgba(15, 23, 42, .35);
+}
+
+.phone-head { background: var(--phone-head); color: #FFFFFF; }
+.hero { background: var(--hero-grad); color: #FFFFFF; }
+
+/* Gradient stat cards on the dashboard. */
+.stat { position: relative; overflow: hidden; border-radius: 16px; padding: 18px 20px; color: #FFFFFF; }
+.stat::after { content: ""; position: absolute; right: -26px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255, 255, 255, .14); }
+.stat > * { position: relative; z-index: 1; }
+.stat-green { background: linear-gradient(135deg, #15803D, #0F766E); box-shadow: 0 14px 26px -14px rgba(15, 118, 110, .8); }
+.stat-blue { background: linear-gradient(135deg, #0369A1, #2563EB); box-shadow: 0 14px 26px -14px rgba(37, 99, 235, .7); }
+.stat-violet { background: linear-gradient(135deg, #6D28D9, #7C3AED); box-shadow: 0 14px 26px -14px rgba(109, 40, 217, .7); }
+.stat-amber { background: linear-gradient(135deg, #D97706, #EA580C); box-shadow: 0 14px 26px -14px rgba(234, 88, 12, .7); }
+
+/* Tables inside the staff area: green-tinted header row, roomy cells. */
+main table thead th {
+  background: linear-gradient(180deg, #F0FDF4, #ECFDF5);
+  font-size: 0.75rem; font-weight: 600; color: #6B7280;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+main table thead tr { border-bottom-color: #E5EAE7; }
+main table tbody tr:hover { background: #F7FAF8; }
+
+/* ---- Motion: page entrance, hover lifts, dialogs, toasts. All off when the user asks for reduced motion. ---- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes gb-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes gb-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes gb-pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes gb-slide-in { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes gb-toast { from { opacity: 0; transform: translateX(24px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes gb-row { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  @keyframes gb-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-8px, 6px); } }
+  @keyframes gb-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* Every staff page: content rises in, block by block */
+  .page-enter > * { animation: gb-rise .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .page-enter > * > * { animation: gb-rise .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .page-enter > * > *:nth-child(1) { animation-delay: .02s; }
+  .page-enter > * > *:nth-child(2) { animation-delay: .08s; }
+  .page-enter > * > *:nth-child(3) { animation-delay: .14s; }
+  .page-enter > * > *:nth-child(4) { animation-delay: .2s; }
+  .page-enter > * > *:nth-child(5) { animation-delay: .26s; }
+  .page-enter > * > *:nth-child(n+6) { animation-delay: .32s; }
+  .page-enter > * { animation-name: gb-fade; animation-duration: .3s; }
+
+  /* Stat cards: pop in one after another, lift on hover, drifting circle */
+  .stat { transition: transform .25s ease, box-shadow .25s ease; }
+  .stat:hover { transform: translateY(-4px); }
+  .stat::after { animation: gb-float 7s ease-in-out infinite; }
+  .grid > .stat:nth-child(2) { animation-delay: .06s; }
+  .grid > .stat:nth-child(3) { animation-delay: .12s; }
+  .grid > .stat:nth-child(4) { animation-delay: .18s; }
+
+  /* Cards */
+  .bg-white.rounded-2xl.border, .bg-white.rounded-xl.border-stone-200 { transition: transform .25s ease, box-shadow .25s ease; }
+  .bg-white.rounded-2xl.border:hover, .bg-white.rounded-xl.border-stone-200:hover {
+    box-shadow: 0 18px 32px -18px rgba(15, 23, 42, .5);
+  }
+
+  /* Tables: rows slide in, first dozen staggered */
+  main table tbody tr { animation: gb-row .4s ease backwards; transition: background-color .15s ease; }
+  main table tbody tr:nth-child(1) { animation-delay: .05s; }
+  main table tbody tr:nth-child(2) { animation-delay: .09s; }
+  main table tbody tr:nth-child(3) { animation-delay: .13s; }
+  main table tbody tr:nth-child(4) { animation-delay: .17s; }
+  main table tbody tr:nth-child(5) { animation-delay: .21s; }
+  main table tbody tr:nth-child(6) { animation-delay: .25s; }
+  main table tbody tr:nth-child(7) { animation-delay: .29s; }
+  main table tbody tr:nth-child(8) { animation-delay: .33s; }
+  main table tbody tr:nth-child(n+9) { animation-delay: .36s; }
+
+  /* Sidebar */
+  .sidebar-link { transition: background-color .2s ease, color .2s ease, transform .2s ease; }
+  .sidebar-link:hover { transform: translateX(3px); }
+  .sidebar-link svg { transition: transform .2s ease; }
+  .sidebar-link:hover svg { transform: scale(1.12); }
+  .sidebar-link.active { animation: gb-fade .35s ease backwards; }
+
+  /* Buttons and links that look like buttons: lift on hover, press on click */
+  main button, main a.bg-brand, main a.rounded-xl, main a.rounded-lg, .modal-panel button {
+    transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease;
+  }
+  main button:not(:disabled):hover, main a.bg-brand:hover { transform: translateY(-1px); }
+  main button:not(:disabled):active, main a.bg-brand:active, .modal-panel button:active { transform: translateY(0) scale(.97); }
+
+  /* Ripple on button press */
+  @keyframes gb-ripple { from { transform: scale(0); opacity: .35; } to { transform: scale(1); opacity: 0; } }
+  .gb-ripple { position: absolute; border-radius: 9999px; background: currentColor; pointer-events: none; transform: scale(0); animation: gb-ripple .6s ease-out forwards; }
+
+  /* Forms and panels that open: pop in */
+  main form, main [role="listbox"], main [role="alert"], main [role="status"]:not(.sr-only) { animation: gb-pop .32s cubic-bezier(.2, .8, .2, 1) backwards; }
+  main [role="alert"] { animation-name: gb-pop; }
+  main details[open] > *:not(summary) { animation: gb-rise .3s ease backwards; }
+  main input:focus, main select:focus, main textarea:focus { transition: box-shadow .2s ease, border-color .2s ease; }
+
+  /* Page change: slightly slower, softer fade */
+  .page-enter { animation: gb-fade .25s ease backwards; }
+
+  /* Dialogs, drawer, toasts, loading */
+  .modal-backdrop { animation: gb-fade .2s ease backwards; }
+  .modal-panel { animation: gb-pop .28s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .drawer-panel { animation: gb-slide-in .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .toast-in { animation: gb-toast .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+  /* Tabs / status pills / badges feel alive */
+  main [role="tab"], main .rounded-full { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+}
+
+@media print {
+  .sidebar, .staff-header { display: none !important; }
+  body, .bg-page { background: #fff !important; }
+}
+
+/* Width of the staff content area: grows with the screen (plain CSS so the order is certain). */
+.staff-main { max-width: 1280px; }
+@media (min-width: 1536px) { .staff-main { max-width: 1560px; } }
+@media (min-width: 1920px) { .staff-main { max-width: 1760px; } }
+@media (min-width: 2200px) { .staff-main { max-width: 2000px; } }
+@media (min-width: 2560px) { .staff-main { max-width: 2250px; } }
+@media (min-width: 3400px) { .staff-main { max-width: 2900px; } }

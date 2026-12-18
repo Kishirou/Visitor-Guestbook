@@ -102,11 +102,11 @@ export function VisitEditDrawer({
       className="fixed inset-0 z-50 flex justify-end"
     >
       <div
-        className="fixed inset-0 bg-stone-900/40"
+        className="modal-backdrop fixed inset-0 bg-stone-900/40"
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 w-full max-w-md bg-white h-full border-l border-stone-200 shadow-2xl flex flex-col">
+      <div className="drawer-panel relative z-10 w-full max-w-md bg-white h-full border-l border-stone-200 shadow-2xl flex flex-col">
         <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4">
           <div>
             <h2 id="edit-visit-title" className="text-base font-bold text-stone-900">

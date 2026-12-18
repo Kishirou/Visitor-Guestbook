@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { getSite } from './api';
 import { StaffLayout } from './components/StaffLayout';
 import { ToastProvider } from './components/ToastContext';
 import { I18nProvider } from './i18n/I18nContext';
@@ -13,8 +15,15 @@ import { ScanPage } from './pages/ScanPage';
 import { StaffLoginPage } from './pages/StaffLoginPage';
 import { TodayPage } from './pages/TodayPage';
 import { WalkinPage } from './pages/WalkinPage';
+import { setFavicon } from './utils/favicon';
 
 export default function App() {
+  useEffect(() => {
+    void getSite()
+      .then((site) => setFavicon(site.logoUrl))
+      .catch(() => setFavicon(null));
+  }, []);
+
   return (
     <I18nProvider>
       <ToastProvider>
@@ -28,15 +37,13 @@ export default function App() {
             <Route path="/staff/login" element={<StaffLoginPage />} />
 
             {/* Operator & shared staff pages */}
+            {/* One layout for all staff pages, so the sidebar and header stay mounted between pages.
+                Admin-only pages are guarded inside StaffLayout. */}
             <Route element={<StaffLayout />}>
               <Route path="/staff/scan" element={<ScanPage />} />
               <Route path="/staff/walk-in" element={<WalkinPage />} />
               <Route path="/staff/today" element={<TodayPage />} />
               <Route path="/admin/invitations" element={<AdminInvitationsPage />} />
-            </Route>
-
-            {/* Admin-only pages */}
-            <Route element={<StaffLayout requireAdminRole />}>
               <Route path="/admin" element={<AdminDashboardPage />} />
               <Route path="/admin/visits" element={<AdminVisitsPage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />

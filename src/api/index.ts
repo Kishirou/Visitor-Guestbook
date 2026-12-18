@@ -43,5 +43,7 @@ export const createUser = active.createUser;
 export const updateUser = active.updateUser;
 export const getSettings = active.getSettings;
 export const updateSettings = active.updateSettings;
+export const uploadLogo = active.uploadLogo;
+export const removeLogo = active.removeLogo;
 export const sendTestEmail = active.sendTestEmail;
 export const getPosterPdfUrl = active.getPosterPdfUrl;

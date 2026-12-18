@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { initialsOf } from '../components/HostPurposeFields';
 import { Edit2, KeyRound, Plus, UserCheck, UserX, X } from 'lucide-react';
 import {
   ApiError,
@@ -158,7 +159,10 @@ export function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-stone-900">{t.usersAdmin.title}</h1>
+        <div>
+          <h1 className="text-[1.625rem] font-bold tracking-tight text-stone-900">{t.usersAdmin.title}</h1>
+          <p className="mt-1 text-[0.9375rem] text-stone-600">{t.usersAdmin.subtitle}</p>
+        </div>
 
         <button
           type="button"
@@ -203,17 +207,37 @@ export function AdminUsersPage() {
               <tbody className="divide-y divide-stone-100">
                 {users.map((u) => (
                   <tr key={u.id} className="hover:bg-stone-50/70">
-                    <td className="px-4 py-3 font-semibold text-stone-900">{u.name}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-stone-600">
+                    <td className="px-4 py-3">
+                      <span className="flex items-center gap-2.5 font-semibold text-stone-900">
+                        <span
+                          aria-hidden="true"
+                          className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${
+                            u.role === 'admin'
+                              ? 'bg-gradient-to-br from-[#FDE68A] to-[#FB923C] text-[#7C2D12]'
+                              : 'bg-gradient-to-br from-[#BBF7D0] to-[#99F6E4] text-[#065F46]'
+                          }`}
+                        >
+                          {initialsOf(u.name)}
+                        </span>
+                        {u.name}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-stone-600">
                       {u.username}
                     </td>
-                    <td className="px-4 py-3 text-stone-800">{t.roles[u.role]}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${
-                          u.active
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-stone-100 text-stone-600 border-stone-200'
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          u.role === 'admin' ? 'bg-[#FFEDD5] text-[#9A3412]' : 'bg-[#E0F2FE] text-[#075985]'
+                        }`}
+                      >
+                        {t.roles[u.role]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          u.active ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#F3F4F6] text-[#4B5563]'
                         }`}
                       >
                         {u.active ? t.usersAdmin.active : t.usersAdmin.inactive}

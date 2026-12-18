@@ -30,6 +30,7 @@ export interface Translations {
     confirmDelete: string;
     staffPortalLink: string;
     savedSuccess: string;
+    send: string;
   };
   visitTypes: Record<VisitType, string>;
   invitationStatus: Record<InvitationStatus, string>;
@@ -76,6 +77,23 @@ export interface Translations {
     notYou: string;
     editWindowClosed: string;
     rateLimited: string;
+    hostLabelShort: string;
+    hostSearchPlaceholder: string;
+    hostNoMatch: string;
+    hostOtherOption: string;
+    changeHost: string;
+    heroBody: string;
+    lookupToggle: string;
+    sectionYou: string;
+    sectionVisit: string;
+    checkedInKicker: string;
+    nothingMore: string;
+    showStaff: string;
+    editableUntil: string;
+    groupLabel: string;
+    nameShort: string;
+    companyShort: string;
+    thanksTitle: string;
   };
   invitation: {
     title: string;
@@ -93,6 +111,12 @@ export interface Translations {
     notFoundTitle: string;
     notFoundBody: string;
     cardAlt: string;
+    kicker: string;
+    showQr: string;
+    validLabel: string;
+    validBadge: string;
+    saveImage: string;
+    footNote: string;
   };
   auth: {
     loginTitle: string;
@@ -112,6 +136,11 @@ export interface Translations {
     passwordMinHint: string;
     passwordChanged: string;
     demoHintTitle: string;
+    heroKicker: string;
+    heroTitle: string;
+    heroBody: string;
+    showPassword: string;
+    hidePassword: string;
   };
   nav: {
     dashboard: string;
@@ -123,6 +152,10 @@ export interface Translations {
     walkin: string;
     today: string;
     openMenu: string;
+    frontDesk: string;
+    systemOnline: string;
+    systemOffline: string;
+    appName: string;
   };
   scan: {
     title: string;
@@ -143,6 +176,18 @@ export interface Translations {
       already_today: string;
     };
     waitingPrompt: string;
+    ready: string;
+    cameraNeedsHttps: string;
+    cameraTitle: string;
+    cameraHint: string;
+    cameraDenied: string;
+    validLabel: string;
+    todayGuests: string;
+    waitingInvites: string;
+    peopleToday: string;
+    recentTitle: string;
+    seeAll: string;
+    noneYet: string;
   };
   walkin: {
     title: string;
@@ -158,6 +203,16 @@ export interface Translations {
     checkInButton: string;
     checkedInSuccess: string;
     clearSelection: string;
+    searchTitle: string;
+    resultsCount: string;
+    use: string;
+    used: string;
+    notFound: string;
+    fillAsNew: string;
+    formTitle: string;
+    prefilled: string;
+    clearForm: string;
+    lastShort: string;
   };
   today: {
     title: string;
@@ -170,6 +225,16 @@ export interface Translations {
     colPeople: string;
     colType: string;
     totalCount: string;
+    autoRefresh: string;
+    print: string;
+    statVisits: string;
+    statPeople: string;
+    statPeopleSub: string;
+    statInvited: string;
+    statInvitedSub: string;
+    statLast: string;
+    searchPlaceholder: string;
+    noMatch: string;
   };
   dashboard: {
     title: string;
@@ -179,6 +244,17 @@ export interface Translations {
     latestTitle: string;
     viewAll: string;
     empty: string;
+    newInvitation: string;
+    exportExcel: string;
+    howToday: string;
+    todayInvites: string;
+    noInvitesToday: string;
+    all: string;
+    colTime: string;
+    colGuest: string;
+    colHow: string;
+    weekSub: string;
+    noVisitsToday: string;
   };
   visitsLog: {
     title: string;
@@ -203,6 +279,11 @@ export interface Translations {
     visitUpdated: string;
     visitDeleted: string;
     totalResults: string;
+    subtitle: string;
+    searchLabel: string;
+    dateLabel: string;
+    typeLabel: string;
+    hostLabel: string;
   };
   invitationsAdmin: {
     title: string;
@@ -235,6 +316,16 @@ export interface Translations {
     createdSuccess: string;
     resentSuccess: string;
     cancelledSuccess: string;
+    subtitle: string;
+    printSelected: string;
+    escHint: string;
+    sendNow: string;
+    sendNowHint: string;
+    saveOnly: string;
+    createAndSend: string;
+    selectedCount: string;
+    legend: string;
+    searchShort: string;
   };
   usersAdmin: {
     title: string;
@@ -258,12 +349,20 @@ export interface Translations {
     userCreated: string;
     userUpdated: string;
     passwordResetSuccess: string;
+    subtitle: string;
+    lastAdminNote: string;
   };
   settingsAdmin: {
     title: string;
     generalSection: string;
     siteNameLabel: string;
     logoUrlLabel: string;
+    logoUpload: string;
+    logoChange: string;
+    logoRemove: string;
+    logoUploaded: string;
+    logoRemoved: string;
+    logoInvalid: string;
     logoUrlPlaceholder: string;
     retentionDaysLabel: string;
     retentionHint: string;
@@ -290,5 +389,50 @@ export interface Translations {
     testEmailSent: string;
     printPoster: string;
     saveSettings: string;
+    subtitle: string;
+    navGeneral: string;
+    navData: string;
+    navForm: string;
+    navEmail: string;
+    generalHint: string;
+    siteNameHint: string;
+    logoHint: string;
+    posterLabel: string;
+    posterHint: string;
+    dataHint: string;
+    retentionLabel: string;
+    retentionHint2: string;
+    daysUnit: string;
+    minutesUnit: string;
+    duplicateLabel: string;
+    duplicateHint: string;
+    inviteLabel: string;
+    inviteHint: string;
+    formHint: string;
+    hostsLabel: string;
+    hostsHint: string;
+    peopleCount: string;
+    choicesCount: string;
+    hostNameShort: string;
+    add: string;
+    pasteList: string;
+    pasteHint: string;
+    pasteAdd: string;
+    purposesLabel: string;
+    purposesHint: string;
+    newPurpose: string;
+    emailHint: string;
+    serverPort: string;
+    serverHint: string;
+    secureHint: string;
+    userHint: string;
+    passwordHint: string;
+    passwordSaved: string;
+    fromHint: string;
+    unsaved: string;
+    noChanges: string;
+    discard: string;
+    saveChanges: string;
+    remove: string;
   };
 }

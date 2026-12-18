@@ -362,6 +362,19 @@ export async function updateSettings(
   });
 }
 
+/** Stores the logo on the server (PNG, JPG or WebP, up to 1 MB). */
+export async function uploadLogo(file: File): Promise<Settings> {
+  return request<Settings>('/api/admin/settings/logo', {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    body: file,
+  });
+}
+
+export async function removeLogo(): Promise<Settings> {
+  return request<Settings>('/api/admin/settings/logo', { method: 'DELETE' });
+}
+
 export async function sendTestEmail(to: string): Promise<{ ok: true }> {
   return request<{ ok: true }>('/api/admin/settings/test-email', {
     method: 'POST',

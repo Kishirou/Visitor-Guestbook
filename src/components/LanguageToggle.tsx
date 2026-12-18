@@ -1,38 +1,36 @@
 import { useI18n } from '../i18n/I18nContext';
 
-export function LanguageToggle() {
+export function LanguageToggle({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const { lang, setLang } = useI18n();
-
+  const light = tone === 'light';
+  const btn = (code: 'id' | 'en') => (
+    <button
+      type="button"
+      onClick={() => setLang(code)}
+      aria-pressed={lang === code}
+      className={`px-2.5 h-[30px] font-semibold transition-colors ${
+        lang === code
+          ? light
+            ? 'bg-white text-[#064E3B]'
+            : 'bg-[#15803D] text-white'
+          : light
+            ? 'text-white/80 hover:text-white'
+            : 'bg-white text-stone-500 hover:text-stone-900'
+      }`}
+    >
+      {code.toUpperCase()}
+    </button>
+  );
   return (
     <div
       role="group"
       aria-label="Language"
-      className="inline-flex items-center rounded-lg border border-stone-300 bg-white p-0.5 text-xs font-semibold shrink-0"
+      className={`inline-flex overflow-hidden rounded-lg border text-xs shrink-0 ${
+        light ? 'border-white/35' : 'border-stone-200'
+      }`}
     >
-      <button
-        type="button"
-        onClick={() => setLang('id')}
-        aria-pressed={lang === 'id'}
-        className={`px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[32px] ${
-          lang === 'id'
-            ? 'bg-brand text-white'
-            : 'text-stone-600 hover:text-stone-900'
-        }`}
-      >
-        ID
-      </button>
-      <button
-        type="button"
-        onClick={() => setLang('en')}
-        aria-pressed={lang === 'en'}
-        className={`px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 min-h-[32px] ${
-          lang === 'en'
-            ? 'bg-brand text-white'
-            : 'text-stone-600 hover:text-stone-900'
-        }`}
-      >
-        EN
-      </button>
+      {btn('id')}
+      {btn('en')}
     </div>
   );
 }

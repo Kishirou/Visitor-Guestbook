@@ -146,3 +146,24 @@ export function isWithinEditWindow(editableUntilIso: string | null | undefined, 
   if (Number.isNaN(target)) return false;
   return nowMs < target;
 }
+
+const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "Jumat, 18 Des 2026" / "Friday, 18 Dec 2026", in Asia/Jakarta. */
+export function formatWibLongDate(isoUtc: string, lang: Lang): string {
+  const p = getJakartaParts(isoUtc);
+  if (!p) return '—';
+  const weekday = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay();
+  const days = lang === 'id' ? DAYS_ID : DAYS_EN;
+  const months = lang === 'id' ? MONTHS_ID : MONTHS_EN;
+  return `${days[weekday]}, ${p.day} ${months[p.month - 1]} ${p.year}`;
+}
+
+/** "6281234567890" → "0812-3456-7890" for display. Other numbers are shown as stored. */
+export function formatPhone(phone: string | null | undefined): string {
+  if (!phone) return '—';
+  const local = phone.startsWith('62') ? `0${phone.slice(2)}` : phone;
+  if (!/^0\d{8,13}$/.test(local)) return phone;
+  return local.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3');
+}

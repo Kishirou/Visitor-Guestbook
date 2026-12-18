@@ -1,0 +1,72 @@
+/* Login page gate scene: plain CSS 3D, no WebGL. Generated from the approved mockup. */
+.gb3{position:relative;height:600px;margin:-270px -56px -56px;overflow:hidden;pointer-events:none;contain:layout paint}
+
+/* Fixed-size scene box: pinned to the same anchor (46%) the 3D stage always used */
+.gb3-box{position:absolute;top:0;left:calc(46% - 736px);width:1600px;height:600px}
+.gb3-back,.gb3-front{position:absolute;display:block;max-width:none;user-select:none}
+.gb3-back{left:0;top:0;width:1600px;height:600px}
+.gb3-front{left:838px;top:436px;width:36px;height:32px}
+.gb3-persp{position:absolute;inset:0;perspective:1700px;perspective-origin:calc(46% + 43px) 61.5%}
+
+.gb3-stage{position:absolute;left:46%;top:415px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(63deg) rotateZ(-36deg) scale(1.12)}
+
+.bx{position:absolute;transform-style:preserve-3d}
+.bx i,.bx b{position:absolute;display:block}
+
+.bb{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.bb i,.bb b{position:absolute;display:block;border-radius:50%}
+
+.gb3-car{will-change:transform;position:absolute;left:0;top:41px;width:100px;height:48px;transform-style:preserve-3d;transform:translate3d(-134px,0,0);animation:gb3Car1 24s linear infinite}
+
+.gb3-car2{transform:translate3d(-560px,0,0);animation-name:gb3Car2}
+
+.gb3-arm{transform-origin:0 0;transform:translateZ(38px) rotateX(0);animation:gb3Arm 24s ease-in-out infinite}
+
+.gb3-red{animation:gb3Red 24s linear infinite}
+.gb3-green{opacity:.2;animation:gb3Green 24s linear infinite}
+
+.gb3-glow{opacity:.85}
+
+@keyframes gb3Bob{0%,100%{transform:translateZ(36px) rotateZ(36deg) rotateX(-63deg)}
+50%{transform:translateZ(37.8px) rotateZ(36deg) rotateX(-63deg)}
+}
+
+@keyframes gb3Glow{0%,100%{opacity:.7}
+50%{opacity:1}
+}
+
+@keyframes gb3Arm{0%,14%{transform:translateZ(38px) rotateX(0)}
+18%,31%{transform:translateZ(38px) rotateX(75deg)}
+35%,64%{transform:translateZ(38px) rotateX(0)}
+68%,81%{transform:translateZ(38px) rotateX(75deg)}
+85%,100%{transform:translateZ(38px) rotateX(0)}
+}
+
+@keyframes gb3Car1{0%{transform:translate3d(-560px,0,0);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+10%,19%{transform:translate3d(-134px,0,0);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+34%,100%{transform:translate3d(760px,0,0)}
+}
+
+@keyframes gb3Car2{0%,50%{transform:translate3d(-560px,0,0);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+60%,69%{transform:translate3d(-134px,0,0);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+84%,100%{transform:translate3d(760px,0,0)}
+}
+
+@keyframes gb3Red{0%,15%{opacity:1}
+17%,33%{opacity:.2}
+35%,65%{opacity:1}
+67%,83%{opacity:.2}
+85%,100%{opacity:1}
+}
+
+@keyframes gb3Green{0%,15%{opacity:.2}
+17%,33%{opacity:1}
+35%,65%{opacity:.2}
+67%,83%{opacity:1}
+85%,100%{opacity:.2}
+}
+
+@media (prefers-reduced-motion:reduce){.gb3-car,.gb3-arm,.gb3-red,.gb3-green,.gb3-glow{animation:none}
+.gb3-car2{display:none}
+}
+

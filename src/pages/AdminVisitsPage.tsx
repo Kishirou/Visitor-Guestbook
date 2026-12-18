@@ -13,7 +13,7 @@ import { useToast } from '../components/ToastContext';
 import { VisitEditDrawer } from '../components/VisitEditDrawer';
 import { VisitTypeBadge } from '../components/VisitTypeBadge';
 import { useI18n } from '../i18n/I18nContext';
-import { formatWibDateTime } from '../utils/format';
+import { formatPhone, formatWibDateTime } from '../utils/format';
 
 const PAGE_SIZE = 15;
 
@@ -81,8 +81,8 @@ export function AdminVisitsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">{t.visitsLog.title}</h1>
-          <p className="mt-1 text-sm text-stone-600 tabular-nums">
+          <h1 className="text-[1.625rem] font-bold tracking-tight text-stone-900">{t.visitsLog.title}</h1>
+          <p className="mt-1 text-[0.9375rem] text-stone-600 tabular-nums">
             {t.visitsLog.totalResults.replace('{total}', String(total))}
           </p>
         </div>
@@ -100,7 +100,7 @@ export function AdminVisitsPage() {
       </div>
 
       {/* Filters bar */}
-      <div className="rounded-2xl border border-stone-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="rounded-2xl border border-stone-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-3">
         <div className="lg:col-span-2 relative">
           <label htmlFor="visits-search" className="sr-only">
             {t.common.search}
@@ -118,7 +118,7 @@ export function AdminVisitsPage() {
               setPage(1);
             }}
             placeholder={t.visitsLog.searchPlaceholder}
-            className="w-full min-h-[40px] rounded-xl border border-stone-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-brand"
+            className="w-full h-11 rounded-[10px] border border-stone-200 pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-brand"
           />
         </div>
 
@@ -135,7 +135,7 @@ export function AdminVisitsPage() {
               setFrom(e.target.value);
               setPage(1);
             }}
-            className="w-full min-h-[40px] rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:border-brand"
+            className="w-full h-11 rounded-[10px] border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:border-brand"
           />
         </div>
 
@@ -152,11 +152,11 @@ export function AdminVisitsPage() {
               setTo(e.target.value);
               setPage(1);
             }}
-            className="w-full min-h-[40px] rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:border-brand"
+            className="w-full h-11 rounded-[10px] border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:border-brand"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="contents">
           <select
             aria-label={t.visitsLog.allTypes}
             value={type}
@@ -164,7 +164,7 @@ export function AdminVisitsPage() {
               setType(e.target.value as VisitType | '');
               setPage(1);
             }}
-            className="w-full min-h-[40px] rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-sm focus:outline-none focus:border-brand"
+            className="w-full h-11 rounded-[10px] border border-stone-200 bg-white px-2.5 py-2 text-sm focus:outline-none focus:border-brand"
           >
             <option value="">{t.visitsLog.allTypes}</option>
             <option value="self">{t.visitTypes.self}</option>
@@ -180,7 +180,7 @@ export function AdminVisitsPage() {
               setHost(e.target.value);
               setPage(1);
             }}
-            className="w-full min-h-[40px] rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-sm focus:outline-none focus:border-brand"
+            className="w-full h-11 rounded-[10px] border border-stone-200 bg-white px-2.5 py-2 text-sm focus:outline-none focus:border-brand"
           >
             <option value="">{t.visitsLog.allHosts}</option>
             {site.hosts.map((h) => (
@@ -233,15 +233,15 @@ export function AdminVisitsPage() {
                     }}
                     className="hover:bg-stone-50 cursor-pointer focus:outline-none focus:bg-teal-50/50"
                   >
-                    <td className="px-4 py-3 font-mono text-xs text-stone-600 tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3.5 font-semibold tabular-nums whitespace-nowrap">
                       {formatWibDateTime(v.checkedInAt, lang)}
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-semibold text-stone-900">{v.name}</div>
                       <div className="text-xs text-stone-500">{v.company}</div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-stone-600 tabular-nums whitespace-nowrap">
-                      {v.phone ?? '—'}
+                    <td className="px-4 py-3.5 text-stone-600 tabular-nums whitespace-nowrap">
+                      {formatPhone(v.phone)}
                     </td>
                     <td className="px-4 py-3 text-stone-800">{v.host}</td>
                     <td className="px-4 py-3 text-stone-700">{v.purpose}</td>

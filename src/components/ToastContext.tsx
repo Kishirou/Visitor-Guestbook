@@ -81,7 +81,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm shadow-lg ${colors}`}
+              className={`toast-in pointer-events-auto flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm shadow-lg ${colors}`}
             >
               <Icon className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span className="flex-1 leading-snug">{toast.message}</span>

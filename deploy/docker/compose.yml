@@ -1,0 +1,28 @@
+# Portainer: Stacks → Add stack → Repository (or paste this), and add the variables from server/.env.example
+# in the "Environment variables" section. Nginx Proxy Manager forwards your domain to guestbook:8080.
+services:
+  guestbook:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: guestbook:latest
+    container_name: guestbook
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL}
+      APP_SECRET: ${APP_SECRET}
+      APP_TZ: ${APP_TZ:-Asia/Jakarta}
+      DB_HOST: host.docker.internal
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:-guestbook}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-guestbook}
+      DB_SSL: ${DB_SSL:-on}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    networks: [proxy]
+    mem_limit: 384m
+
+networks:
+  proxy:
+    external: true
